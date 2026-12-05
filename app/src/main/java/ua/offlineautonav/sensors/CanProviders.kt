@@ -63,12 +63,18 @@ class TeyesCanBroadcastProvider(
                     log.i(LogCat.CAN, "Teyes broadcast ключі: " + extras.keySet().joinToString { k -> "$k=${extras.get(k)}" })
                 }
                 val s = settings.value
-                val speed = readNumber(extras, s.teyesSpeedKey)
-                val steer = readNumber(extras, s.teyesSteerKey)
+                // Broadcast може надіслати будь-який застосунок на пристрої, тому дані вважаються
+                // малодовіреними: відкидаємо фізично неможливі значення та стрибки.
+                val now = System.currentTimeMillis()
+                val prev = _samples.value
+                val speed = readNumber(extras, s.teyesSpeedKey)?.takeIf { plausibleSpeed(it, prev, now) }
+                val steer = readNumber(extras, s.teyesSteerKey)?.takeIf { it in -900.0..900.0 }
                 if (speed != null || steer != null) {
-                    val prev = _samples.value
-                    _samples.value = CanSample(System.currentTimeMillis(), speed ?: prev?.speedKmh, steer ?: prev?.steeringDeg)
+                    _samples.value = CanSample(now, speed ?: prev?.speedKmh, steer ?: prev?.steeringDeg)
                     _state.value = LinkState.CONNECTED
+                } else if (readNumber(extras, s.teyesSpeedKey) != null) {
+                    rejected++
+                    if (rejected % 50 == 1) log.w(LogCat.CAN, "Teyes broadcast: неправдоподібна швидкість відкинута ($rejected)")
                 }
             }
         }
@@ -76,6 +82,17 @@ class TeyesCanBroadcastProvider(
         receiver = r
         _state.value = LinkState.SEARCHING
         log.i(LogCat.CAN, "Очікування Teyes broadcast: $action")
+    }
+
+    private var rejected = 0
+
+    /** Швидкість 0..260 км/год і зміна не швидше за ~40 км/год за секунду (з запасом на пропуски). */
+    private fun plausibleSpeed(v: Double, prev: CanSample?, now: Long): Boolean {
+        if (v.isNaN() || v < 0.0 || v > 260.0) return false
+        val p = prev?.speedKmh ?: return true
+        val dt = ((now - prev.ts) / 1000.0).coerceAtLeast(0.05)
+        if (dt > 3.0) return true
+        return kotlin.math.abs(v - p) <= 40.0 * dt + 5.0
     }
 
     @Suppress("DEPRECATION")
