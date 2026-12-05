@@ -257,11 +257,13 @@ class RegionRepository(
             val root = findRegionRoot(tmp) ?: throw IllegalStateException("У пакеті немає region.db")
             val metaFile = File(root, "meta.json")
             val id = if (metaFile.exists()) JSONObject(metaFile.readText()).optString("id", root.name) else root.name
-            val safeId = id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+            val safeId = id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(64)
+            require(safeId.isNotEmpty() && !safeId.startsWith("_")) { "Некоректний id пакета" }
             synchronized(lock) {
                 openDbs.forEach { runCatching { it.second.close() } }
                 openDbs = emptyList()
                 val dest = File(regionsDir, safeId)
+                require(dest.canonicalFile.parentFile == regionsDir.canonicalFile) { "Некоректний шлях пакета" }
                 if (dest.exists()) dest.deleteRecursively()
                 if (!root.renameTo(dest)) {
                     root.copyRecursively(dest, overwrite = true)

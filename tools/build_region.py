@@ -88,11 +88,11 @@ def log(msg):
     print(f"[{datetime.datetime.now():%H:%M:%S}] {msg}", flush=True)
 
 
-def download(url, dest):
+def download(url, dest, display=None):
     if os.path.exists(dest) and os.path.getsize(dest) > 0:
         log(f"кеш: {os.path.basename(dest)}")
         return dest
-    log(f"завантаження {url}")
+    log(f"завантаження {display or url}")
     tmp = dest + ".part"
     with requests.get(url, stream=True, timeout=120, headers={"User-Agent": "OfflineAutoNav-region-builder"}) as r:
         r.raise_for_status()
@@ -384,9 +384,9 @@ def fetch_cells(work, country_mcc):
     path = os.path.join(work, f"cells_{country_mcc}.csv.gz")
     url = f"https://opencellid.org/ocid/downloads?token={token}&type=mcc&file={country_mcc}.csv.gz"
     try:
-        return download(url, path)
-    except Exception as e:  # noqa: BLE001
-        log(f"OpenCellID недоступний: {e}")
+        return download(url, path, display=f"OpenCellID MCC {country_mcc}")
+    except Exception:  # noqa: BLE001
+        log("OpenCellID недоступний")
         return None
 
 

@@ -109,6 +109,10 @@ class LocalTileServer(
         val rel = path.removePrefix("/fonts/")
         val stack = rel.substringBefore('/')
         val range = rel.substringAfter('/')
+        // Захист від виходу за межі теки шрифтів: лише безпечні назви та діапазон виду 0-255.pbf
+        if (!Regex("^[A-Za-z0-9 ,_-]{1,200}$").matches(stack) || !Regex("^[0-9]{1,5}-[0-9]{1,5}[.]pbf$").matches(range)) {
+            return respond(out, 400, "text/plain", ByteArray(0), false)
+        }
         val candidates = ArrayList<File>()
         for (font in stack.split(',')) {
             for (r in regions.installed.value) candidates.add(File(r.dir, "fonts/${font.trim()}/$range"))
