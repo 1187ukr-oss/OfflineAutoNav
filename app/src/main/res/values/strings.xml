@@ -36,8 +36,8 @@
     <string name="btn_change_limit">ЗМІНИТИ ЛІМІТ</string>
     <string name="btn_i_am_here">Я ТУТ</string>
     <string name="btn_back_by_track">НАЗАД ПО СЛІДУ</string>
-    <string name="btn_mock_start">СТАРТ MOCK GPS</string>
-    <string name="btn_mock_stop">СТОП MOCK GPS</string>
+    <string name="btn_mock_start">GPS ДЛЯ ІНШИХ</string>
+    <string name="btn_mock_stop">ВИМК. GPS ДЛЯ ІНШИХ</string>
     <string name="btn_follow">СТЕЖИТИ</string>
     <string name="btn_stop_route">МАРШРУТ</string>
     <string name="camera_disabled">Камеру вимкнено або недоступна</string>
@@ -57,7 +57,7 @@
     <string name="route_set_destination">Прокласти маршрут сюди</string>
     <string name="route_failed">Не вдалося побудувати маршрут: немає дорожнього графа поруч</string>
     <string name="route_building">Будую маршрут…</string>
-    <string name="mock_not_allowed">Оберіть OfflineAutoNav у «Для розробників → Додаток для фіктивних місцезнаходжень»</string>
+    <string name="mock_not_allowed">Оберіть «Навігатор» у «Для розробників → Додаток для фіктивних місцезнаходжень»</string>
     <string name="open_dev_settings">Відкрити налаштування</string>
     <string name="calibrate_horizon">Калібрування горизонту: торкніться лінії горизонту на відео</string>
     <string name="maneuver_arrive">Прибуття</string>

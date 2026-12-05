@@ -123,7 +123,7 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraX")
 
     // Офлайн-карта
-    implementation("org.maplibre.gl:android-sdk:11.5.2")
+    implementation("org.maplibre.gl:android-sdk:13.8.0")
     // SQLite з R-Tree та FTS5 (однаково на Android 8.1 і 16)
     implementation("com.github.requery:sqlite-android:3.45.0")
     // Офлайн-OCR (латиниця — транслітерація на українських вказівниках та цифри знаків)

@@ -18,7 +18,7 @@ data class AppSettings(
     val deviceMode: DeviceMode = DeviceMode.AUTO,
     val motionSources: Set<MotionSourceType> = MotionSourceType.values().toSet(),
     val cameraSource: CameraSource = CameraSource.MAIN,
-    val theme: ThemeMode = ThemeMode.AUTO,
+    val theme: ThemeMode = ThemeMode.DARK,
     val autoSyncWifi: Boolean = true,
     val showCctv: Boolean = true,
     val toleranceOn: Boolean = true,

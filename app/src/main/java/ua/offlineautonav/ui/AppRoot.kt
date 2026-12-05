@@ -137,7 +137,7 @@ private fun BottomDock(nav: NavState, tab: Tab, onTab: (Tab) -> Unit) {
         ) {
             val limit = nav.limitRadar.radar?.limit ?: nav.limitRadar.limit
             LimitSign(limit, if (tiny) 38.dp else if (compact) 46.dp else 60.dp, alert = nav.limitRadar.overspeed)
-            HSpace(if (tiny) 6.dp else 14.dp)
+            HSpace(if (compact) 6.dp else 14.dp)
             Text(
                 "${nav.speedKmh.toInt()}", color = if (nav.limitRadar.overspeed) c.orange else c.text,
                 fontSize = if (tiny) 26.sp else if (compact) 34.sp else 48.sp, fontWeight = FontWeight.Bold,
@@ -168,7 +168,7 @@ private fun BottomDock(nav: NavState, tab: Tab, onTab: (Tab) -> Unit) {
                 Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 10.dp).background(c.border))
                 val sel = t == tab
                 Column(
-                    Modifier.weight(1f).heightIn(min = 52.dp).padding(if (tiny) 2.dp else 5.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.weight(1f).heightIn(min = 52.dp).padding(if (compact) 2.dp else 5.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (sel) c.cyan.copy(alpha = 0.15f) else c.card)
                         .border(if (sel) 2.dp else 0.dp, if (sel) c.cyan else c.card, RoundedCornerShape(14.dp))
                         .clickable { onTab(t) }
@@ -179,7 +179,7 @@ private fun BottomDock(nav: NavState, tab: Tab, onTab: (Tab) -> Unit) {
                     if (!tiny) NavIcon(icon, if (sel) c.cyan else c.sub, if (compact) 22.dp else 28.dp)
                     Text(
                         label, color = if (sel) c.cyan else c.sub,
-                        fontSize = if (tiny) 11.sp else if (compact) 13.sp else 17.sp,
+                        fontSize = if (tiny) 10.sp else if (compact) 12.sp else 17.sp,
                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )

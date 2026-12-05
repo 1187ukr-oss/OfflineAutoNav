@@ -108,6 +108,12 @@ fun OfflineMap(
                 map.uiSettings.isRotateGesturesEnabled = true
                 map.uiSettings.isCompassEnabled = true
                 map.uiSettings.isLogoEnabled = false
+                // Компас і значок «i» (OpenStreetMap) — під кнопками «ПІШКИ» / «Куди їдемо?», щоб не перекривали їх
+                val dp = mapView.resources.displayMetrics.density
+                map.uiSettings.compassGravity = android.view.Gravity.TOP or android.view.Gravity.END
+                map.uiSettings.setCompassMargins(0, (110 * dp).toInt(), (14 * dp).toInt(), 0)
+                map.uiSettings.attributionGravity = android.view.Gravity.TOP or android.view.Gravity.START
+                map.uiSettings.setAttributionMargins((14 * dp).toInt(), (70 * dp).toInt(), 0, 0)
                 map.addOnCameraMoveStartedListener { reason ->
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) gestureCb()
                 }
