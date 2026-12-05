@@ -18,13 +18,19 @@ enum class MockState { OFF, ACTIVE, NOT_ALLOWED, ERROR }
  * читаються з NMEA (не підміняються тестовим провайдером).
  */
 class MockLocationPublisher(private val context: Context, private val log: BlackBoxLogger) {
-    private val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    private val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val _state = MutableStateFlow(MockState.OFF)
     val state: StateFlow<MockState> = _state
     private val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
     private var added = HashSet<String>()
 
     fun start(): MockState {
+        val lm = lm
+        if (lm == null) {
+            _state.value = MockState.ERROR
+            log.w(LogCat.MOCK, "Служба геолокації недоступна: Mock GPS не запущено")
+            return _state.value
+        }
         try {
             for (p in providers) {
                 runCatching { lm.removeTestProvider(p) }
@@ -69,7 +75,7 @@ class MockLocationPublisher(private val context: Context, private val log: Black
                         verticalAccuracyMeters = 10f
                     }
                 }
-                lm.setTestProviderLocation(p, loc)
+                lm?.setTestProviderLocation(p, loc)
             } catch (e: SecurityException) {
                 _state.value = MockState.NOT_ALLOWED
                 return
@@ -81,8 +87,8 @@ class MockLocationPublisher(private val context: Context, private val log: Black
 
     fun stop() {
         for (p in added) {
-            runCatching { lm.setTestProviderEnabled(p, false) }
-            runCatching { lm.removeTestProvider(p) }
+            runCatching { lm?.setTestProviderEnabled(p, false) }
+            runCatching { lm?.removeTestProvider(p) }
         }
         added.clear()
         if (_state.value == MockState.ACTIVE) log.i(LogCat.MOCK, "Mock GPS зупинено")

@@ -66,32 +66,43 @@ class PhoneImuProvider(private val context: Context, private val log: BlackBoxLo
     override val samples: StateFlow<ImuSample?> = _samples
     private val _baro = MutableStateFlow<BaroSample?>(null)
     override val baro: StateFlow<BaroSample?> = _baro
-    private val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     val yaw = YawEstimator()
     private val baroFilter = BaroFilter()
     private var smoothedYaw = 0.0
     private var lastPublish = 0L
 
     override fun start() {
-        val gyro = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-        if (gyro == null) {
+        val sm = sm
+        if (sm == null) {
             _state.value = LinkState.OFF
-            log.i(LogCat.IMU, "Гіроскоп відсутній на пристрої")
-        } else {
-            sm.registerListener(this, gyro, SensorManager.SENSOR_DELAY_GAME)
-            val grav = sm.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-            grav?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
-            _state.value = LinkState.CONNECTED
-            log.i(LogCat.IMU, "Гіроскоп смартфона активний: ${gyro.name}")
+            log.w(LogCat.IMU, "Служба датчиків недоступна")
+            return
         }
-        sm.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
-            sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
-            log.i(LogCat.IMU, "Барометр активний: ${it.name}")
+        try {
+            val gyro = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+            if (gyro == null) {
+                _state.value = LinkState.OFF
+                log.i(LogCat.IMU, "Гіроскоп відсутній на пристрої")
+            } else {
+                sm.registerListener(this, gyro, SensorManager.SENSOR_DELAY_GAME)
+                val grav = sm.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+                grav?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+                _state.value = LinkState.CONNECTED
+                log.i(LogCat.IMU, "Гіроскоп смартфона активний: ${gyro.name}")
+            }
+            sm.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
+                sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+                log.i(LogCat.IMU, "Барометр активний: ${it.name}")
+            }
+        } catch (t: Throwable) {
+            _state.value = LinkState.OFF
+            log.w(LogCat.IMU, "Датчики не запущено: ${t.message}")
         }
     }
 
     override fun stop() {
-        sm.unregisterListener(this)
+        runCatching { sm?.unregisterListener(this) }
         _state.value = LinkState.OFF
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -120,7 +121,8 @@ private fun TopStatusPanel(nav: NavState, muted: Boolean, onMute: () -> Unit, on
         ) {
             Text(
                 if (muted) stringResource(R.string.sound_off) else stringResource(R.string.sound_on),
-                color = if (muted) c.orange else c.text, fontWeight = FontWeight.Bold, fontSize = 14.sp
+                color = if (muted) c.orange else c.text, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                maxLines = 1
             )
         }
         HSpace(10.dp)
@@ -133,22 +135,25 @@ private fun BottomDock(nav: NavState, tab: Tab, onTab: (Tab) -> Unit) {
     val c = LocalNav.current
     BoxWithConstraints(Modifier.fillMaxWidth().background(c.card)) {
         val compact = maxWidth < 520.dp
+        // Дуже вузькі екрани (320 dp) та магнітоли з низьким DPI: усе зменшуємо, текст не переноситься
+        val tiny = maxWidth < 400.dp
         Row(
-            Modifier.fillMaxWidth().height(if (compact) 64.dp else 72.dp).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = if (compact) 64.dp else 72.dp).padding(horizontal = if (tiny) 4.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             val limit = nav.limitRadar.radar?.limit ?: nav.limitRadar.limit
-            LimitSign(limit, if (compact) 44.dp else 52.dp, alert = nav.limitRadar.overspeed)
-            HSpace(10.dp)
+            LimitSign(limit, if (tiny) 38.dp else if (compact) 44.dp else 52.dp, alert = nav.limitRadar.overspeed)
+            HSpace(if (tiny) 4.dp else 10.dp)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     "${nav.speedKmh.toInt()}", color = if (nav.limitRadar.overspeed) c.orange else c.text,
-                    fontSize = if (compact) 30.sp else 40.sp, fontWeight = FontWeight.Bold
+                    fontSize = if (tiny) 24.sp else if (compact) 30.sp else 40.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
                 HSpace(4.dp)
-                Text(stringResource(R.string.kmh), color = c.sub, fontSize = 14.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Text(stringResource(R.string.kmh), color = c.sub, fontSize = if (tiny) 10.sp else 14.sp, maxLines = 1, modifier = Modifier.padding(bottom = 6.dp))
             }
-            HSpace(10.dp)
+            HSpace(if (tiny) 4.dp else 10.dp)
             val tabs = listOf(
                 Tab.MAP to stringResource(R.string.tab_map),
                 Tab.SEARCH to stringResource(R.string.tab_search),
@@ -158,13 +163,18 @@ private fun BottomDock(nav: NavState, tab: Tab, onTab: (Tab) -> Unit) {
             for ((t, label) in tabs) {
                 val sel = t == tab
                 Box(
-                    Modifier.weight(1f).fillMaxHeight().padding(4.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.weight(1f).heightIn(min = 48.dp).padding(if (tiny) 2.dp else 4.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (sel) c.cyan.copy(alpha = 0.15f) else c.card)
                         .border(if (sel) 2.dp else 0.dp, if (sel) c.cyan else c.card, RoundedCornerShape(14.dp))
                         .clickable { onTab(t) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(label, color = if (sel) c.cyan else c.sub, fontSize = if (compact) 13.sp else 17.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                    Text(
+                        label, color = if (sel) c.cyan else c.sub,
+                        fontSize = if (tiny) 11.sp else if (compact) 13.sp else 17.sp,
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
                 }
             }
         }

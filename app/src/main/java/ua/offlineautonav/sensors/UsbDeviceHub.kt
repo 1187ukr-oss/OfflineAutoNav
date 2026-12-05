@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Build
@@ -27,12 +28,26 @@ class UsbDeviceHub(
     private val log: BlackBoxLogger
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val um = context.getSystemService(Context.USB_SERVICE) as UsbManager
+    private val um = context.getSystemService(Context.USB_SERVICE) as? UsbManager
+    private val hasUsbHost = um != null &&
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)
     private val claimed = HashSet<Int>()
     private var permReceiver: BroadcastReceiver? = null
     private var attachReceiver: BroadcastReceiver? = null
 
     fun start() {
+        if (!hasUsbHost) {
+            log.i(LogCat.SYSTEM, "USB-хост відсутній на пристрої: USB-датчики вимкнено")
+            return
+        }
+        try {
+            startInternal()
+        } catch (t: Throwable) {
+            log.w(LogCat.SYSTEM, "USB не запущено: ${t.message}")
+        }
+    }
+
+    private fun startInternal() {
         permReceiver = UsbSerial.registerPermissionReceiver(context) { dev -> probe(dev) }
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
@@ -58,13 +73,18 @@ class UsbDeviceHub(
     }
 
     fun rescan() {
-        um.deviceList.values.forEach { handle(it) }
+        val m = um ?: return
+        if (!hasUsbHost) return
+        runCatching { m.deviceList.values.toList() }.getOrDefault(emptyList()).forEach { d ->
+            runCatching { handle(d) }.onFailure { log.w(LogCat.SYSTEM, "USB-пристрій пропущено: ${it.message}") }
+        }
     }
 
     private fun handle(dev: UsbDevice) {
         if (!UsbSerial.isCdc(dev)) return
         synchronized(claimed) { if (dev.deviceId in claimed) return }
-        if (um.hasPermission(dev)) probe(dev) else UsbSerial.requestPermission(context, dev)
+        val m = um ?: return
+        if (m.hasPermission(dev)) probe(dev) else UsbSerial.requestPermission(context, dev)
     }
 
     private fun probe(dev: UsbDevice) {

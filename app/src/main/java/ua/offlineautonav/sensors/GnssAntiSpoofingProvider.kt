@@ -173,16 +173,33 @@ class GnssAntiSpoofingProvider(
     override fun start() {
         if (started) return
         try {
+            val hasGps = runCatching { lm.allProviders.contains(LocationManager.GPS_PROVIDER) }.getOrDefault(false)
+            if (!hasGps) {
+                // Планшети без GPS: працюємо від мережевого провайдера, якщо він є
+                val hasNet = runCatching { lm.allProviders.contains(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)
+                if (hasNet) {
+                    lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, locationListener, Looper.getMainLooper())
+                    started = true
+                    log.w(LogCat.GNSS, "GPS-приймача немає: використовую мережеве місцезнаходження (низька точність)")
+                } else {
+                    log.w(LogCat.GNSS, "На пристрої немає жодного провайдера місцезнаходження")
+                }
+                return
+            }
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 200L, 0f, locationListener, Looper.getMainLooper())
-            lm.addNmeaListener(nmeaListener, handler)
-            lm.registerGnssStatusCallback(statusCallback, handler)
-            runCatching { lm.registerGnssMeasurementsCallback(measurementsCallback, handler) }
             started = true
+            runCatching { lm.addNmeaListener(nmeaListener, handler) }
+                .onFailure { log.w(LogCat.GNSS, "NMEA недоступний: ${it.message}") }
+            runCatching { lm.registerGnssStatusCallback(statusCallback, handler) }
+                .onFailure { log.w(LogCat.GNSS, "Статус супутників недоступний: ${it.message}") }
+            runCatching { lm.registerGnssMeasurementsCallback(measurementsCallback, handler) }
             log.i(LogCat.GNSS, "GNSS запущено (Location + NMEA + статус + вимірювання)")
         } catch (e: SecurityException) {
             log.w(LogCat.GNSS, "Немає дозволу на геолокацію")
         } catch (e: IllegalArgumentException) {
             log.w(LogCat.GNSS, "GPS-провайдер відсутній: ${e.message}")
+        } catch (e: Throwable) {
+            log.w(LogCat.GNSS, "GNSS не запущено: ${e.message}")
         }
     }
 

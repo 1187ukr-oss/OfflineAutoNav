@@ -33,13 +33,14 @@ data class DeviceProfile(
 
     companion object {
         fun detect(context: Context, mode: DeviceMode): DeviceProfile {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
             val mi = ActivityManager.MemoryInfo()
-            am.getMemoryInfo(mi)
+            runCatching { am?.getMemoryInfo(mi) }
+            // totalMem доступний з API 16; 0 означає, що система не повідомила обсяг
             val ramMb = mi.totalMem / (1024 * 1024)
-            val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-            val gyro = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null
-            val baro = sm.getDefaultSensor(Sensor.TYPE_PRESSURE) != null
+            val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val gyro = runCatching { sm?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null }.getOrDefault(false)
+            val baro = runCatching { sm?.getDefaultSensor(Sensor.TYPE_PRESSURE) != null }.getOrDefault(false)
             val tel = context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
             val brand = (Build.MANUFACTURER + " " + Build.BRAND + " " + Build.MODEL + " " + Build.HARDWARE).lowercase()
             val headUnitHint = listOf("teyes", "syu", "fyt", "sc9853", "ums512", "uis7862", "ums9230", "tsapp")
@@ -50,7 +51,9 @@ data class DeviceProfile(
                 DeviceMode.PHONE -> false
                 DeviceMode.HEADUNIT -> true
             }
-            val low = ramMb < 3500 || am.isLowRamDevice
+            // Реальний totalMem 3-гігабайтних пристроїв ~2,7-2,9 ГБ, тому поріг 3500 МБ охоплює все до 3 ГБ включно
+            val lowRamFlag = runCatching { am?.isLowRamDevice == true }.getOrDefault(false)
+            val low = lowRamFlag || (ramMb in 1..3499) || ramMb == 0L
             val desc = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, " +
                 "ОЗП ${ramMb} МБ, ABI ${Build.SUPPORTED_ABIS.firstOrNull() ?: "?"}"
             return DeviceProfile(head, low, ramMb, gyro, baro, tel, autoHead, desc)

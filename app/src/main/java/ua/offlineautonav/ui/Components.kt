@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -87,7 +88,7 @@ fun BigButton(
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .height(height)
+            .heightIn(min = height)
             .clip(shape)
             .background(if (enabled) color else color.copy(alpha = 0.4f))
             .border(1.5.dp, borderColor ?: LocalNav.current.border, shape)

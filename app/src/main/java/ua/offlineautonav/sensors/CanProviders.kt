@@ -1,5 +1,6 @@
 package ua.offlineautonav.sensors
 
+import android.content.pm.PackageManager
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
@@ -282,9 +283,13 @@ class Elm327Provider(
     /** Список спарених Bluetooth-пристроїв (для вибору в налаштуваннях). */
     @SuppressLint("MissingPermission")
     fun pairedDevices(): List<Pair<String, String>> = try {
-        val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-        bm.adapter?.bondedDevices?.map { (it.name ?: it.address) to it.address } ?: emptyList()
-    } catch (_: SecurityException) {
+        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)) {
+            emptyList()
+        } else {
+            val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+            bm?.adapter?.bondedDevices?.map { (it.name ?: it.address) to it.address } ?: emptyList()
+        }
+    } catch (_: Throwable) {
         emptyList()
     }
 
@@ -324,7 +329,8 @@ class Elm327Provider(
     @SuppressLint("MissingPermission")
     private fun connectBluetooth(): ElmTransport? {
         return try {
-            val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+            if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)) return null
+            val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager ?: return null
             val adapter = bm.adapter ?: return null
             if (!adapter.isEnabled) return null
             val saved = settings.value.elmAddress

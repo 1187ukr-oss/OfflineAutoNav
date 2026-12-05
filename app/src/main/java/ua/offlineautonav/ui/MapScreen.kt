@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -254,9 +255,9 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
             Text("✛", color = c.orange, fontSize = 34.sp, modifier = Modifier.align(Alignment.Center))
         }
         Column(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (!follow) BigButton(stringResource(R.string.btn_follow), Modifier.width(130.dp), height = 42.dp, fontSize = 13.sp) { follow = true }
+            if (!follow) BigButton(stringResource(R.string.btn_follow), Modifier.widthIn(max = 130.dp), height = 42.dp, fontSize = 13.sp) { follow = true }
             if (nav.guidance != null || nav.routePoints.isNotEmpty()) {
-                BigButton(stringResource(R.string.btn_stop_route), Modifier.width(130.dp), height = 42.dp, fontSize = 13.sp) { s.engine.stopRoute() }
+                BigButton(stringResource(R.string.btn_stop_route), Modifier.widthIn(max = 130.dp), height = 42.dp, fontSize = 13.sp) { s.engine.stopRoute() }
             }
         }
         if (nav.routing) {

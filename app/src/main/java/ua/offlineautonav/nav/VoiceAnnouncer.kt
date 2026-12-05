@@ -25,24 +25,34 @@ class VoiceAnnouncer(private val context: Context, private val settings: Setting
     @Volatile private var ttsReady = false
     @Volatile var ukrainianAvailable = false
         private set
-    private val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private var player: MediaPlayer? = null
     private val tone by lazy { runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90) }.getOrNull() }
     private val voiceDir: File get() = File(context.filesDir, "voice")
     private var focusRequest: AudioFocusRequest? = null
 
     fun init() {
+        try {
+            initTts()
+        } catch (t: Throwable) {
+            tts = null
+            ttsReady = false
+            log.w(LogCat.SYSTEM, "TTS не створено (немає рушія?): ${t.message}")
+        }
+    }
+
+    private fun initTts() {
         tts = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val t = tts ?: return@TextToSpeech
                 val uk = Locale("uk", "UA")
-                val r = t.setLanguage(uk)
+                val r = try { t.setLanguage(uk) } catch (e: Throwable) { TextToSpeech.LANG_NOT_SUPPORTED }
                 ukrainianAvailable = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
-                t.setAudioAttributes(
+                runCatching { t.setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-                )
+                ) }
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
                     override fun onDone(utteranceId: String?) = abandonFocus()
@@ -68,8 +78,13 @@ class VoiceAnnouncer(private val context: Context, private val settings: Setting
         val t = tts
         if (ttsReady && ukrainianAvailable && t != null) {
             requestFocus()
-            t.speak(text, if (urgent) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "$key-${System.nanoTime()}")
-            return
+            val rc = try {
+                t.speak(text, if (urgent) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "$key-${System.nanoTime()}")
+            } catch (e: Throwable) {
+                TextToSpeech.ERROR
+            }
+            if (rc != TextToSpeech.ERROR) return
+            log.throttled("tts_speak", 60_000, "W", LogCat.SYSTEM, "TTS не озвучив фразу: перехід на записи/сигнали")
         }
         val file = listOf("mp3", "ogg", "wav").map { File(voiceDir, "$key.$it") }.firstOrNull { it.exists() }
         if (file != null) {
@@ -110,7 +125,7 @@ class VoiceAnnouncer(private val context: Context, private val settings: Setting
     }
 
     fun stopNow() {
-        tts?.stop()
+        runCatching { tts?.stop() }
         player?.let { runCatching { it.stop() } }
         abandonFocus()
     }
@@ -123,18 +138,18 @@ class VoiceAnnouncer(private val context: Context, private val settings: Setting
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                 ).build()
             focusRequest = req
-            am.requestAudioFocus(req)
+            runCatching { am?.requestAudioFocus(req) }
         }
     }
 
     private fun abandonFocus() {
-        focusRequest?.let { am.abandonAudioFocusRequest(it) }
+        focusRequest?.let { r -> runCatching { am?.abandonAudioFocusRequest(r) } }
         focusRequest = null
     }
 
     fun shutdown() {
-        tts?.shutdown()
-        player?.release()
-        tone?.release()
+        runCatching { tts?.shutdown() }
+        runCatching { player?.release() }
+        runCatching { tone?.release() }
     }
 }

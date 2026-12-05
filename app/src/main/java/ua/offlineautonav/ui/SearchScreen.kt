@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -147,9 +148,9 @@ private fun ResultRow(
             if (subtitle.isNotBlank()) Text(subtitle, color = c.sub, fontSize = 12.sp, maxLines = 2)
             distance?.let { Text(formatDistance(it), color = c.cyan, fontSize = 12.sp) }
         }
-        BigButton(stringResource(R.string.go_route), Modifier.width(110.dp), height = 42.dp, fontSize = 13.sp, color = c.blue.copy(alpha = 0.2f)) { onRoute() }
+        BigButton(stringResource(R.string.go_route), Modifier.widthIn(max = 110.dp), height = 42.dp, fontSize = 13.sp, color = c.blue.copy(alpha = 0.2f)) { onRoute() }
         HSpace(6.dp)
-        BigButton(bookmarkLabel, Modifier.width(110.dp), height = 42.dp, fontSize = 13.sp) { onBookmark() }
+        BigButton(bookmarkLabel, Modifier.widthIn(max = 110.dp), height = 42.dp, fontSize = 13.sp) { onBookmark() }
     }
 }
 

@@ -1,5 +1,6 @@
 package ua.offlineautonav.sensors
 
+import android.content.pm.PackageManager
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.wifi.WifiManager
@@ -60,18 +61,19 @@ class RadioFingerprintProvider(
 
     @SuppressLint("MissingPermission")
     private fun scan() {
-        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        val hasTel = context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+        val tm = if (hasTel) context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager else null
         val cells = ArrayList<CellObservation>()
         val infos: List<CellInfo> = try {
             tm?.allCellInfo ?: emptyList()
-        } catch (e: SecurityException) {
+        } catch (e: Throwable) {
             emptyList()
         }
         for (ci in infos) parse(ci)?.let { cells.add(it) }
         val wifiCount = try {
             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-            wm?.scanResults?.size ?: 0
-        } catch (e: SecurityException) {
+            if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI)) wm?.scanResults?.size ?: 0 else 0
+        } catch (e: Throwable) {
             0
         }
         // Зважений центроїд відомих вишок

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -385,7 +386,9 @@ private fun LogsDialog(s: Services, onClose: () -> Unit) {
                     items(LogCat.all) { cat -> SelectTile(cat, filter == cat) { filter = cat } }
                 }
                 VSpace(8.dp)
-                LazyColumn(Modifier.fillMaxWidth().height(380.dp).background(c.bg)) {
+                val logsHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp
+                    .coerceIn(120.dp, 380.dp)
+                LazyColumn(Modifier.fillMaxWidth().height(logsHeight).background(c.bg)) {
                     items(entries.filter { filter == null || it.category == filter }.take(800)) { e ->
                         val col = when (e.level) { "E" -> c.red; "W" -> c.orange; else -> c.text }
                         Text(
@@ -398,7 +401,10 @@ private fun LogsDialog(s: Services, onClose: () -> Unit) {
             }
         },
         confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 TextButton(onClick = { share(true) }) { Text(stringResource(R.string.logs_export_csv)) }
                 TextButton(onClick = { share(false) }) { Text(stringResource(R.string.logs_export_txt)) }
                 TextButton(onClick = { s.log.clear() }) { Text(stringResource(R.string.logs_clear)) }

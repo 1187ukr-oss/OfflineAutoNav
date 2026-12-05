@@ -117,7 +117,20 @@ class UniversalCameraVisionProvider(
             return
         }
         if (!NativeVision.loaded) log.w(LogCat.CAMERA, "Нативний модуль зору не завантажено")
-        val future = ProcessCameraProvider.getInstance(context)
+        val pm = context.packageManager
+        val anyCamera = pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY) ||
+            pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA) ||
+            pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_FRONT) ||
+            pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_EXTERNAL)
+        // USB-камера на магнітолі може не оголошувати feature, тож лише попереджаємо
+        if (!anyCamera) log.w(LogCat.CAMERA, "Система не повідомляє про камеру; пробую знайти будь-яку")
+        val future = try {
+            ProcessCameraProvider.getInstance(context)
+        } catch (t: Throwable) {
+            _state.value = VisionState(active = false, error = "Камера недоступна")
+            log.e(LogCat.CAMERA, "CameraX не ініціалізовано", t)
+            return
+        }
         future.addListener({
             try {
                 val provider = future.get()
@@ -145,7 +158,21 @@ class UniversalCameraVisionProvider(
                     .build()
                 if (executor.isShutdown) executor = Executors.newSingleThreadExecutor()
                 analysis.setAnalyzer(executor) { img -> analyze(img) }
-                provider.bindToLifecycle(owner, selector, preview, analysis)
+                try {
+                    provider.bindToLifecycle(owner, selector, preview, analysis)
+                } catch (e: IllegalArgumentException) {
+                    // Жодна камера не відповідає селектору: пробуємо першу доступну
+                    log.w(LogCat.CAMERA, "Камера за селектором не знайдена, пробую будь-яку: ${e.message}")
+                    val first = provider.availableCameraInfos.firstOrNull()
+                    if (first == null) {
+                        _state.value = VisionState(active = false, error = "Камера недоступна")
+                        log.w(LogCat.CAMERA, "Камер на пристрої немає: зір вимкнено")
+                        return@addListener
+                    }
+                    provider.unbindAll()
+                    val any = CameraSelector.Builder().addCameraFilter { list -> list.filter { it == first } }.build()
+                    provider.bindToLifecycle(owner, any, preview, analysis)
+                }
                 if (handle == 0L && NativeVision.loaded) handle = NativeVision.create()
                 _state.value = _state.value.copy(active = true, error = null, cameraName = if (source == CameraSource.EXTERNAL) "USB-камера" else "Основна камера")
                 log.i(LogCat.CAMERA, "Камеру запущено: ${_state.value.cameraName}")
@@ -181,7 +208,7 @@ class UniversalCameraVisionProvider(
     }
 
     fun unbind() {
-        cameraProvider?.unbindAll()
+        runCatching { cameraProvider?.unbindAll() }
         _state.value = _state.value.copy(active = false)
     }
 

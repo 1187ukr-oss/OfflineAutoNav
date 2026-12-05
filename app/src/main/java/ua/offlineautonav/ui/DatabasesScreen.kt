@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -88,12 +89,12 @@ fun DatabasesScreen(s: Services) {
                         }
                         val newer = catalog.firstOrNull { it.id == r.id && it.version > r.version }
                         if (newer != null) {
-                            BigButton(stringResource(R.string.db_update), Modifier.width(120.dp), height = 42.dp, fontSize = 13.sp, color = c.green.copy(alpha = 0.2f)) {
+                            BigButton(stringResource(R.string.db_update), Modifier.widthIn(max = 120.dp), height = 42.dp, fontSize = 13.sp, color = c.green.copy(alpha = 0.2f)) {
                                 s.regions.download(newer)
                             }
                             HSpace(6.dp)
                         }
-                        BigButton(stringResource(R.string.db_delete), Modifier.width(120.dp), height = 42.dp, fontSize = 13.sp) { s.regions.delete(r.id) }
+                        BigButton(stringResource(R.string.db_delete), Modifier.widthIn(max = 120.dp), height = 42.dp, fontSize = 13.sp) { s.regions.delete(r.id) }
                     }
                 }
                 Text(stringResource(R.string.db_learned_stats, counts[0], counts[1], counts[2], counts[3]), color = c.cyan, fontSize = 13.sp)
@@ -149,10 +150,10 @@ fun DatabasesScreen(s: Services) {
                         if (dl.status == "installing") stringResource(R.string.db_installing) else stringResource(R.string.db_downloading, dl.progress),
                         color = c.cyan
                     )
-                    inst == null -> BigButton(stringResource(R.string.db_download), Modifier.width(150.dp), height = 44.dp, color = c.green.copy(alpha = 0.2f)) {
+                    inst == null -> BigButton(stringResource(R.string.db_download), Modifier.widthIn(max = 150.dp), height = 44.dp, color = c.green.copy(alpha = 0.2f)) {
                         s.regions.download(e)
                     }
-                    inst.version < e.version -> BigButton(stringResource(R.string.db_update), Modifier.width(150.dp), height = 44.dp) { s.regions.download(e) }
+                    inst.version < e.version -> BigButton(stringResource(R.string.db_update), Modifier.widthIn(max = 150.dp), height = 44.dp) { s.regions.download(e) }
                     else -> Text("✓", color = c.green, fontSize = 22.sp)
                 }
             }

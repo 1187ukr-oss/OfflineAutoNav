@@ -86,7 +86,7 @@ class UsbSerial(private val connection: UsbDeviceConnection, private val dataIf:
         }
 
         fun open(context: Context, device: UsbDevice): UsbSerial? {
-            val um = context.getSystemService(Context.USB_SERVICE) as UsbManager
+            val um = context.getSystemService(Context.USB_SERVICE) as? UsbManager ?: return null
             if (!um.hasPermission(device)) return null
             val (data, comm) = findInterfaces(device)
             if (data == null) return null
@@ -100,7 +100,7 @@ class UsbSerial(private val connection: UsbDeviceConnection, private val dataIf:
         }
 
         fun requestPermission(context: Context, device: UsbDevice) {
-            val um = context.getSystemService(Context.USB_SERVICE) as UsbManager
+            val um = context.getSystemService(Context.USB_SERVICE) as? UsbManager ?: return
             if (um.hasPermission(device)) return
             val intent = Intent(ACTION_USB_PERMISSION).setPackage(context.packageName)
             val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
