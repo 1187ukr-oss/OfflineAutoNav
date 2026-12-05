@@ -18,3 +18,4 @@ tools/out/
 *.osm.pbf
 *.mbtiles
 __pycache__/
+apk/

@@ -115,6 +115,13 @@ class LocalizationEngine(
     private var confident = false
     @Volatile private var routing = false
     private var currentEdge: RoadEdge? = null
+    private var lastDeclUpdate = 0L
+
+    private fun phoneImuCompass(): Double? {
+        val imu = motion.phoneImu
+        val c = imu.compassDeg.value ?: return null
+        return if (System.currentTimeMillis() - imu.compassTs < 2000) c else null
+    }
 
     fun start() {
         if (job?.isActive == true) return
@@ -258,8 +265,8 @@ class LocalizationEngine(
         matcher.refresh(estPos, f)
         val match = matcher.nearest(est0.pos, est0.headingDeg)
         currentEdge = match?.edge
-        updateOffroad(now, match, vs, ga.trusted)
-        if (!offroad && matcher.hasRoads() && speed > 1.0) {
+        if (settings.value.walkMode) syncWalkMode() else { if (walkActive) syncWalkMode(); updateOffroad(now, match, vs, ga.trusted) }
+        if (!offroad && !walkActive && matcher.hasRoads() && speed > 1.0) {
             val baro = ms.baroRelAltM
             val elevated = baro?.let { if (it > 3.5) true else if (it < 1.0) false else null }
             val sigma = if (ga.trusted) 8.0 else 5.0
@@ -277,13 +284,26 @@ class LocalizationEngine(
             frame = nf
         }
         val pos = (frame ?: f).toGeo(if (est.pos.length() > 30_000) ua.offlineautonav.core.Vec2(0.0, 0.0) else est.pos)
-        val heading = if (speed < 1.0 && _state.value.position != null) _state.value.position!!.headingDeg else est.headingDeg
+        // На стоянці / повільно: курс із компаса (якщо є і свіжий), інакше — останній відомий
+        val compass = phoneImuCompass()
+        val heading = when {
+            speed < 1.5 && compass != null -> compass
+            speed < 1.0 && _state.value.position != null -> _state.value.position!!.headingDeg
+            else -> est.headingDeg
+        }
+        if (speed < 1.5 && compass != null) pf.updateHeading(compass, 30.0)
+        if (now - lastDeclUpdate > 600_000) {
+            lastDeclUpdate = now
+            runCatching {
+                motion.phoneImu.declinationDeg = android.hardware.GeomagneticField(pos.lat.toFloat(), pos.lon.toFloat(), 0f, now).declination.toDouble()
+            }
+        }
         confident = est.spreadM < 200 && (now - lastTrustedTs < 600_000 || now < manualUntil)
 
         if (breadcrumbs.recording) breadcrumbs.add(pos)
 
         // ---- Ліміти та радари ----
-        val lr = speedManager.update(pos, heading, speed * 3.6, currentEdge, vs.lastSpeedSign, vs.lastSpeedSignTs, offroad)
+        val lr = if (walkActive) ua.offlineautonav.nav.LimitRadarState() else speedManager.update(pos, heading, speed * 3.6, currentEdge, vs.lastSpeedSign, vs.lastSpeedSignTs, offroad)
 
         // ---- Ведення по маршруту ----
         val gs = guidance.update(pos, speed)
@@ -306,6 +326,29 @@ class LocalizationEngine(
         }
         saveLastPosition()
         publish(now, navPos, ms, ga, q, rs, vs, speed, lr, gs)
+    }
+
+    private var walkActive = false
+
+    /** Увімкнення / вимкнення пішого режиму: безперервний запис треку прогулянки та збереження його в БД. */
+    private fun syncWalkMode() {
+        val want = settings.value.walkMode
+        if (want == walkActive) return
+        walkActive = want
+        router.walk = want
+        if (want) {
+            if (offroad) { offroad = false; breadcrumbs.finish() }
+            breadcrumbs.start()
+            log.i(LogCat.NAV, "Піший режим: запис треку прогулянки")
+        } else {
+            val trail = breadcrumbs.finish()
+            val len = Geo.polylineLength(trail)
+            if (len > 50) {
+                val name = "Прогулянка ${java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale("uk")).format(java.util.Date())}"
+                userDb.saveOffroadTrack(name, trail)
+                log.i(LogCat.LEARN, "Збережено трек прогулянки: ${len.toInt()} м, ${trail.size} точок")
+            }
+        }
     }
 
     private fun updateOffroad(now: Long, match: RoadMatch?, vs: VisionState, trusted: Boolean) {

@@ -72,6 +72,29 @@ class PhoneImuProvider(private val context: Context, private val log: BlackBoxLo
     private var smoothedYaw = 0.0
     private var lastPublish = 0L
 
+    /** Компас: магнітний азимут (°, 0 = північ) з урахуванням схилення; null — немає магнітометра. */
+    private val _compassDeg = MutableStateFlow<Double?>(null)
+    val compassDeg: StateFlow<Double?> = _compassDeg
+    @Volatile var compassTs = 0L
+        private set
+    /** Магнітне схилення для поточної місцевості (°), оновлюється ядром за позицією. */
+    @Volatile var declinationDeg = 7.0
+    /** Лінійне прискорення (м/с², без гравітації) — для перевірки акселерометра. */
+    private val _accelMps2 = MutableStateFlow<Double?>(null)
+    val accelMps2: StateFlow<Double?> = _accelMps2
+    val hasCompass: Boolean get() = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null ||
+        sm?.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR) != null ||
+        (sm?.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null && sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null)
+    private val rot = FloatArray(9)
+    private val lastAccel = FloatArray(3)
+    private val lastMag = FloatArray(3)
+    private var haveAccel = false
+    private var haveMag = false
+    private var useRotationVector = false
+    private var gravLp = DoubleArray(3)
+    private var compassSmooth = Double.NaN
+    private var lastCompassPublish = 0L
+
     override fun start() {
         val sm = sm
         if (sm == null) {
@@ -91,6 +114,21 @@ class PhoneImuProvider(private val context: Context, private val log: BlackBoxLo
                 _state.value = LinkState.CONNECTED
                 log.i(LogCat.IMU, "Гіроскоп смартфона активний: ${gyro.name}")
             }
+            // Акселерометр — завжди (навіть без гіроскопа): гравітація та перевірка руху
+            sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+                sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+                if (gyro == null) log.i(LogCat.IMU, "Акселерометр активний: ${it.name}")
+            }
+            // Компас: вектор обертання (найточніше) → геомагнітний вектор → магнітометр + акселерометр
+            val rv = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
+            if (rv != null) {
+                useRotationVector = true
+                sm.registerListener(this, rv, SensorManager.SENSOR_DELAY_UI)
+                log.i(LogCat.IMU, "Компас активний (вектор обертання): ${rv.name}")
+            } else sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)?.let {
+                sm.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+                log.i(LogCat.IMU, "Компас активний (магнітометр): ${it.name}")
+            } ?: log.i(LogCat.IMU, "Магнітометр відсутній — компаса немає")
             sm.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
                 sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
                 log.i(LogCat.IMU, "Барометр активний: ${it.name}")
@@ -109,7 +147,21 @@ class PhoneImuProvider(private val context: Context, private val log: BlackBoxLo
     override fun onSensorChanged(e: SensorEvent) {
         when (e.sensor.type) {
             Sensor.TYPE_GRAVITY -> yaw.onGravity(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble(), 0.3)
-            Sensor.TYPE_ACCELEROMETER -> yaw.onGravity(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble(), 0.02)
+            Sensor.TYPE_ACCELEROMETER -> {
+                yaw.onGravity(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble(), 0.02)
+                System.arraycopy(e.values, 0, lastAccel, 0, 3); haveAccel = true
+                for (i in 0..2) gravLp[i] += 0.1 * (e.values[i] - gravLp[i])
+                val lx = e.values[0] - gravLp[0]; val ly = e.values[1] - gravLp[1]; val lz = e.values[2] - gravLp[2]
+                _accelMps2.value = sqrt(lx * lx + ly * ly + lz * lz)
+                if (!useRotationVector && haveMag) computeCompassFromAccelMag()
+            }
+            Sensor.TYPE_MAGNETIC_FIELD -> {
+                System.arraycopy(e.values, 0, lastMag, 0, 3); haveMag = true
+                if (haveAccel) computeCompassFromAccelMag()
+            }
+            Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR -> {
+                runCatching { SensorManager.getRotationMatrixFromVector(rot, e.values) }.onSuccess { publishCompass() }
+            }
             Sensor.TYPE_GYROSCOPE -> {
                 val y = yaw.onGyro(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble())
                 smoothedYaw += 0.25 * (y - smoothedYaw)
@@ -123,6 +175,33 @@ class PhoneImuProvider(private val context: Context, private val log: BlackBoxLo
                 val p = e.values[0].toDouble()
                 _baro.value = BaroSample(System.currentTimeMillis(), p, baroFilter.update(p))
             }
+        }
+    }
+
+    private fun computeCompassFromAccelMag() {
+        if (SensorManager.getRotationMatrix(rot, null, lastAccel, lastMag)) publishCompass()
+    }
+
+    /**
+     * Азимут «вперед» з матриці обертання (пристрій → світ: X схід, Y північ, Z вгору).
+     * Пристрій вертикально в тримачі — вперед дивиться задня камера (вісь -Z);
+     * пристрій лежить пласко — вперед верх екрана (вісь Y).
+     */
+    private fun publishCompass() {
+        val upright = kotlin.math.abs(rot[8]) < 0.7f
+        val east = if (upright) -rot[2] else rot[1]
+        val north = if (upright) -rot[5] else rot[4]
+        if (kotlin.math.hypot(east, north) < 0.2f) return
+        val az = (Math.toDegrees(kotlin.math.atan2(east.toDouble(), north.toDouble())) + declinationDeg + 360.0) % 360.0
+        compassSmooth = if (compassSmooth.isNaN()) az else {
+            val d = ((az - compassSmooth + 540.0) % 360.0) - 180.0
+            (compassSmooth + 0.15 * d + 360.0) % 360.0
+        }
+        val now = System.currentTimeMillis()
+        compassTs = now
+        if (now - lastCompassPublish >= 100) {
+            lastCompassPublish = now
+            _compassDeg.value = compassSmooth
         }
     }
 

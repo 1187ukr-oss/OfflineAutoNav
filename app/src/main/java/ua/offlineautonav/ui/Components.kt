@@ -38,7 +38,7 @@ import ua.offlineautonav.ui.theme.LocalNav
 
 /** Бейдж-пігулка джерела зі світінням. */
 @Composable
-fun SourceBadge(text: String, color: Color, active: Boolean, onClick: (() -> Unit)? = null) {
+fun SourceBadge(text: String, color: Color, active: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: (() -> Unit)? = null) {
     val c = LocalNav.current
     val shape = RoundedCornerShape(50)
     val borderColor = if (active) color else c.border
@@ -50,9 +50,15 @@ fun SourceBadge(text: String, color: Color, active: Boolean, onClick: (() -> Uni
             .background(if (active) color.copy(alpha = if (c.dark) 0.14f else 0.10f) else c.card)
             .border(BorderStroke(if (active) 2.dp else 1.dp, borderColor), shape)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(horizontal = 10.dp, vertical = 5.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-        Text(text, color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                NavIcon(icon, textColor, 16.dp)
+                Spacer(Modifier.width(5.dp))
+            }
+            Text(text, color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
     }
 }
 
@@ -67,7 +73,10 @@ fun NavCard(title: String, modifier: Modifier = Modifier, content: @Composable C
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(title, color = c.text, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 0.5.sp)
+        Text(
+            title.uppercase(), color = c.text, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = 0.5.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+        )
         content()
     }
 }
@@ -83,6 +92,7 @@ fun BigButton(
     height: Dp = 54.dp,
     fontSize: TextUnit = 15.sp,
     enabled: Boolean = true,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(14.dp)
@@ -96,10 +106,16 @@ fun BigButton(
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text, color = textColor, fontWeight = FontWeight.Bold, fontSize = fontSize,
-            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                NavIcon(icon, textColor, 22.dp)
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                text, color = textColor, fontWeight = FontWeight.Bold, fontSize = fontSize,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -142,7 +158,10 @@ fun StatusBar(label: String, fraction: Float, color: Color) {
 
 /** Плитка вибору (профіль пристрою / джерело). */
 @Composable
-fun SelectTile(text: String, selected: Boolean, modifier: Modifier = Modifier, accent: Color = LocalNav.current.cyan, onClick: () -> Unit) {
+fun SelectTile(
+    text: String, selected: Boolean, modifier: Modifier = Modifier, accent: Color = LocalNav.current.cyan,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit
+) {
     val c = LocalNav.current
     val shape = RoundedCornerShape(14.dp)
     Box(
@@ -155,7 +174,13 @@ fun SelectTile(text: String, selected: Boolean, modifier: Modifier = Modifier, a
             .padding(10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, color = if (selected) c.text else c.sub, fontSize = 13.sp, textAlign = TextAlign.Center, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (icon != null) {
+                NavIcon(icon, if (selected) accent else c.sub, 30.dp)
+                Spacer(Modifier.height(6.dp))
+            }
+            Text(text, color = if (selected) c.text else c.sub, fontSize = 13.sp, textAlign = TextAlign.Center, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        }
     }
 }
 

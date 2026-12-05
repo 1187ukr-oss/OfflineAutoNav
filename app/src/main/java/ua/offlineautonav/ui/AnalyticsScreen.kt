@@ -100,7 +100,7 @@ fun AnalyticsScreen(s: Services, nav: NavState, settings: AppSettings, locationG
         }
         if (!locationGranted) {
             Box(Modifier.padding(8.dp)) {
-                BigButton("📍 Надати дозволи (геолокація, камера)", Modifier.fillMaxWidth(), color = LocalNav.current.orange.copy(alpha = 0.25f)) { onRequestPermissions() }
+ BigButton("Надати дозволи (геолокація, камера)", Modifier.fillMaxWidth(), color = LocalNav.current.orange.copy(alpha = 0.25f)) { onRequestPermissions() }
             }
         }
     }
@@ -157,10 +157,19 @@ private fun SourcesCard(s: Services, nav: NavState, modifier: Modifier, onLogs: 
             stringResource(R.string.src_towers, r?.servingMcc?.toString() ?: "—", r?.cells?.size ?: 0),
             ((r?.cells?.size ?: 0) / 6f).coerceAtMost(1f), c.gray
         )
+        // Компас і акселерометр смартфона
+        val compass by s.phoneImu.compassDeg.collectAsStateWithLifecycle()
+        val accel by s.phoneImu.accelMps2.collectAsStateWithLifecycle()
+        val compassText = compass?.let { "${it.toInt()}° " + compassDir(it) } ?: if (s.phoneImu.hasCompass) "очікування…" else "немає датчика"
+        StatusBar("${stringResource(R.string.src_compass)}: $compassText", if (compass != null) 1f else 0.05f, c.lime)
+        StatusBar(
+            "${stringResource(R.string.src_accel)}: " + (accel?.let { "%.2f м/с²".format(it) } ?: "немає даних"),
+            accel?.let { (it / 3.0).toFloat().coerceIn(0.08f, 1f) } ?: 0.02f, c.blue
+        )
         nav.position?.let {
             Text("Позиція ±${it.accuracyM.toInt()} м · курс ${it.headingDeg.toInt()}°" + (nav.roadName?.let { n -> " · $n" } ?: ""), color = c.sub, fontSize = 12.sp)
         }
-        BigButton(stringResource(R.string.btn_logs), Modifier.fillMaxWidth()) { onLogs() }
+        BigButton(stringResource(R.string.btn_logs), Modifier.fillMaxWidth(), icon = NavIcons.Document) { onLogs() }
     }
 }
 
@@ -180,7 +189,7 @@ private fun ProfileCard(s: Services, nav: NavState, settings: AppSettings, modif
                 DeviceMode.PHONE to stringResource(R.string.profile_phone),
                 DeviceMode.HEADUNIT to stringResource(R.string.profile_headunit)
             )) {
-                SelectTile(label, settings.deviceMode == mode, Modifier.width(150.dp).heightIn(min = 56.dp)) {
+                SelectTile(label, settings.deviceMode == mode, Modifier.width(150.dp).heightIn(min = 56.dp), icon = if (mode == DeviceMode.PHONE) NavIcons.Phone else if (mode == DeviceMode.HEADUNIT) NavIcons.Car else NavIcons.Compass) {
                     s.settings.update { it.copy(deviceMode = mode) }
                     s.refreshProfile()
                 }
@@ -198,7 +207,12 @@ private fun ProfileCard(s: Services, nav: NavState, settings: AppSettings, modif
                 MotionSourceType.VISION to stringResource(R.string.motion_vision)
             )
             for ((type, label) in items) {
-                SelectTile(label, type in settings.motionSources, Modifier.width(150.dp).heightIn(min = 64.dp), accent = c.green) {
+                val ic = when (type) {
+                    MotionSourceType.TEYES_CAN -> NavIcons.Car; MotionSourceType.ELM327 -> NavIcons.Engine
+                    MotionSourceType.USB_CAN, MotionSourceType.USB_IMU -> NavIcons.Usb; MotionSourceType.PHONE_IMU -> NavIcons.Phone
+                    MotionSourceType.VISION -> NavIcons.Eye
+                }
+                SelectTile(label, type in settings.motionSources, Modifier.width(150.dp).heightIn(min = 90.dp), accent = c.green, icon = ic) {
                     s.settings.update {
                         it.copy(motionSources = if (type in it.motionSources) it.motionSources - type else it.motionSources + type)
                     }
@@ -218,7 +232,7 @@ private fun ProfileCard(s: Services, nav: NavState, settings: AppSettings, modif
                 CameraSource.EXTERNAL to stringResource(R.string.camera_external),
                 CameraSource.OFF to stringResource(R.string.camera_off)
             )) {
-                SelectTile(label, settings.cameraSource == src, Modifier.width(150.dp).heightIn(min = 56.dp)) {
+                SelectTile(label, settings.cameraSource == src, Modifier.width(150.dp).heightIn(min = 90.dp), icon = if (src == CameraSource.EXTERNAL) NavIcons.Usb else if (src == CameraSource.OFF) NavIcons.Close else NavIcons.Videocam) {
                     s.settings.update { it.copy(cameraSource = src) }
                 }
             }
@@ -295,6 +309,9 @@ private fun ProfileCard(s: Services, nav: NavState, settings: AppSettings, modif
     }
 }
 
+private fun compassDir(d: Double): String =
+    listOf("Пн", "ПнСх", "Сх", "ПдСх", "Пд", "ПдЗх", "Зх", "ПнЗх")[(((d + 22.5) % 360) / 45).toInt().coerceIn(0, 7)]
+
 private fun linkMark(l: LinkState) = when (l) {
     LinkState.CONNECTED -> " ●"
     LinkState.SEARCHING -> " …"
@@ -331,6 +348,7 @@ private fun LearningCard(s: Services, settings: AppSettings, modifier: Modifier)
     }
 
     NavCard(stringResource(R.string.card_learning), modifier) {
+        ToggleRow(stringResource(R.string.toggle_walk), checked = settings.walkMode) { on -> s.settings.update { it.copy(walkMode = on) } }
         ToggleRow(stringResource(R.string.toggle_autosync), checked = settings.autoSyncWifi) { on ->
             s.settings.update { it.copy(autoSyncWifi = on) }
             if (on) AutoSyncWorker.schedule(context, wifiOnly = true) else AutoSyncWorker.cancel(context)
@@ -344,7 +362,7 @@ private fun LearningCard(s: Services, settings: AppSettings, modifier: Modifier)
             checked = settings.voiceOn
         ) { on -> s.settings.update { it.copy(voiceOn = on) } }
         Text(stringResource(R.string.db_learned_stats, counts[0], counts[1], counts[2], counts[3]), color = c.cyan, fontSize = 13.sp)
-        BigButton(stringResource(R.string.btn_export_knowledge), Modifier.fillMaxWidth()) {
+        BigButton(stringResource(R.string.btn_export_knowledge), Modifier.fillMaxWidth(), icon = NavIcons.Export) {
             exportLauncher.launch(s.knowledge.suggestedFileName())
         }
         BigButton(stringResource(R.string.btn_import_knowledge), Modifier.fillMaxWidth()) {

@@ -65,7 +65,19 @@ class Router(private val regions: RegionRepository) {
         return null
     }
 
+    /** Піший режим: однаковий темп ~5 км/год, без обмежень односторонніх доріг, автомагістралі уникаються. */
+    @Volatile var walk = false
+    private val RoadEdge.ow: Int get() = if (walk) 0 else oneway
+
     private fun speedFor(e: RoadEdge): Double {
+        if (walk) {
+            val v = when (e.highway) {
+                "motorway", "motorway_link", "trunk", "trunk_link" -> 0.5
+                "primary", "primary_link" -> 3.5
+                else -> 5.0
+            }
+            return v / 3.6
+        }
         val base = when (e.highway) {
             "motorway", "motorway_link" -> 110.0
             "trunk", "trunk_link" -> 90.0
@@ -84,7 +96,7 @@ class Router(private val regions: RegionRepository) {
         return v * k / 3.6
     }
 
-    private fun canTraverse(e: RoadEdge, from: Long): Boolean = when (e.oneway) {
+    private fun canTraverse(e: RoadEdge, from: Long): Boolean = when (e.ow) {
         1 -> e.a == from
         -1 -> e.b == from
         else -> true
@@ -104,8 +116,8 @@ class Router(private val regions: RegionRepository) {
 
         val goalNodes = HashMap<Long, Double>() // вузол -> залишкова вартість до цілі
         val vt = speedFor(t.edge)
-        if (t.edge.oneway != -1) goalNodes[t.edge.a] = t.distA / vt
-        if (t.edge.oneway != 1) goalNodes[t.edge.b] = t.distB / vt
+        if (t.edge.ow != -1) goalNodes[t.edge.a] = t.distA / vt
+        if (t.edge.ow != 1) goalNodes[t.edge.b] = t.distB / vt
 
         val g = HashMap<Long, Double>()
         val came = HashMap<Long, Pair<Long, RoadEdge>>()
@@ -115,11 +127,11 @@ class Router(private val regions: RegionRepository) {
         val startEdgeGeom = s.edge.geom
         nodePos[s.edge.a] = startEdgeGeom.first()
         nodePos[s.edge.b] = startEdgeGeom.last()
-        if (s.edge.oneway != 1) { // рух до вузла a
+        if (s.edge.ow != 1) { // рух до вузла a
             g[s.edge.a] = s.distA / vs
             open.add(h(startEdgeGeom.first(), to) + g[s.edge.a]!! to s.edge.a)
         }
-        if (s.edge.oneway != -1) { // рух до вузла b
+        if (s.edge.ow != -1) { // рух до вузла b
             g[s.edge.b] = s.distB / vs
             open.add(h(startEdgeGeom.last(), to) + g[s.edge.b]!! to s.edge.b)
         }

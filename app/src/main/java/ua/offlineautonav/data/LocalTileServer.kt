@@ -22,11 +22,13 @@ import java.util.concurrent.Executors
 class LocalTileServer(
     private val regions: RegionRepository,
     private val fontsFallbackDir: File,
-    private val log: BlackBoxLogger
+    private val log: BlackBoxLogger,
+    private val assets: android.content.res.AssetManager? = null
 ) {
     private var server: ServerSocket? = null
     private val pool = Executors.newFixedThreadPool(4)
     private val mbtiles = HashMap<String, SQLiteDatabase>()
+    private companion object { const val MIN_GLYPH_BYTES = 4000 }
     @Volatile var port: Int = 0
         private set
 
@@ -113,12 +115,19 @@ class LocalTileServer(
         if (!Regex("^[A-Za-z0-9 ,_-]{1,200}$").matches(stack) || !Regex("^[0-9]{1,5}-[0-9]{1,5}[.]pbf$").matches(range)) {
             return respond(out, 400, "text/plain", ByteArray(0), false)
         }
+        // 1) Шрифти, вшиті в APK (завжди справні). 2) Шрифти з пакета регіону (лише справжні, не заглушки).
+        for (font in stack.split(',')) {
+            val bytes = runCatching { assets?.open("fonts/${font.trim()}/$range")?.use { it.readBytes() } }.getOrNull()
+            if (bytes != null && bytes.size > MIN_GLYPH_BYTES) {
+                return respond(out, 200, "application/x-protobuf", bytes, false)
+            }
+        }
         val candidates = ArrayList<File>()
         for (font in stack.split(',')) {
             for (r in regions.installed.value) candidates.add(File(r.dir, "fonts/${font.trim()}/$range"))
             candidates.add(File(fontsFallbackDir, "${font.trim()}/$range"))
         }
-        val f = candidates.firstOrNull { it.exists() }
+        val f = candidates.firstOrNull { it.exists() && it.length() > MIN_GLYPH_BYTES }
         if (f == null) {
             respond(out, 404, "text/plain", ByteArray(0), false)
         } else {

@@ -18,8 +18,10 @@ android {
         applicationId = "ua.offlineautonav"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Номер збірки з CI (github.run_number): збірки називаються «Навігатор N»
+        val buildNumber = (project.findProperty("buildNumber") as String?)?.toIntOrNull() ?: 1
+        versionCode = buildNumber
+        versionName = "Навігатор $buildNumber"
 
         buildConfigField("String", "REGION_CATALOG_URL", "\"$regionCatalogUrl\"")
 

@@ -42,7 +42,7 @@ class Services(val app: App) {
     val regions = RegionRepository(app, settings, log)
     val knowledge = KnowledgeTransferManager(app, userDb, settings, log)
     val importer = PackageImporter(app, regions, knowledge, log)
-    val tileServer = LocalTileServer(regions, File(app.filesDir, "fonts"), log)
+    val tileServer = LocalTileServer(regions, File(app.filesDir, "fonts"), log, app.assets)
 
     val voice = VoiceAnnouncer(app, settings, log)
     val mock = MockLocationPublisher(app, log)

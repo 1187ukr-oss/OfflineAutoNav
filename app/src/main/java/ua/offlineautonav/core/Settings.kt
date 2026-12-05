@@ -24,6 +24,8 @@ data class AppSettings(
     val toleranceOn: Boolean = true,
     val recordOffroad: Boolean = true,
     val voiceOn: Boolean = true,
+    /** Піший режим: прогулянки лісом, постійний запис треку, маршрути пішки, без радарів і камери. */
+    val walkMode: Boolean = false,
     val muted: Boolean = false,
     val elmAddress: String = "",
     val teyesAction: String = "",
@@ -70,6 +72,7 @@ class SettingsStore(context: Context) {
             toleranceOn = prefs.getBoolean("toleranceOn", d.toleranceOn),
             recordOffroad = prefs.getBoolean("recordOffroad", d.recordOffroad),
             voiceOn = prefs.getBoolean("voiceOn", d.voiceOn),
+            walkMode = prefs.getBoolean("walkMode", d.walkMode),
             muted = prefs.getBoolean("muted", d.muted),
             elmAddress = prefs.getString("elmAddress", d.elmAddress) ?: "",
             teyesAction = prefs.getString("teyesAction", d.teyesAction) ?: "",
@@ -94,6 +97,7 @@ class SettingsStore(context: Context) {
             .putBoolean("toleranceOn", s.toleranceOn)
             .putBoolean("recordOffroad", s.recordOffroad)
             .putBoolean("voiceOn", s.voiceOn)
+            .putBoolean("walkMode", s.walkMode)
             .putBoolean("muted", s.muted)
             .putString("elmAddress", s.elmAddress)
             .putString("teyesAction", s.teyesAction)

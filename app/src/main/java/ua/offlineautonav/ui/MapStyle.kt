@@ -93,7 +93,7 @@ object MapStyle {
             )
             layers.put(
                 JSONObject().put("id", L("place_label")).put("type", "symbol").put("source", sid).put("source-layer", "place")
-                    .put("filter", JSONArray("[\"in\",[\"get\",\"class\"],[\"literal\",[\"city\",\"town\",\"village\",\"suburb\"]]]"))
+                    .put("filter", JSONArray("[\"in\",[\"get\",\"class\"],[\"literal\",[\"city\",\"town\",\"village\",\"hamlet\",\"suburb\"]]]"))
                     .put(
                         "layout", JSONObject()
                             .put("text-field", JSONArray("[\"coalesce\",[\"get\",\"name:uk\"],[\"get\",\"name\"]]"))

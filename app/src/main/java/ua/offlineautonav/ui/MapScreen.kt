@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,7 +61,7 @@ import ua.offlineautonav.ui.theme.LocalNav
 fun MapScreen(s: Services, nav: NavState, settings: AppSettings, cameraGranted: Boolean, controller: MapController) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         val landscape = maxWidth > maxHeight
-        val showCamera = settings.cameraSource != CameraSource.OFF
+        val showCamera = settings.cameraSource != CameraSource.OFF && !settings.walkMode
         if (landscape) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (showCamera) CameraPane(s, nav, settings, cameraGranted, Modifier.weight(1f).fillMaxSize())
@@ -162,7 +163,8 @@ private fun CameraPane(s: Services, nav: NavState, settings: AppSettings, camera
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BigButton(
                 stringResource(R.string.btn_false_radar), Modifier.weight(1f),
-                color = c.red.copy(alpha = 0.16f), textColor = if (c.dark) androidx.compose.ui.graphics.Color(0xFFFFB4B4) else c.red, borderColor = c.red.copy(alpha = 0.6f)
+                color = c.red.copy(alpha = 0.16f), textColor = if (c.dark) androidx.compose.ui.graphics.Color(0xFFFFB4B4) else c.red, borderColor = c.red.copy(alpha = 0.6f),
+                icon = NavIcons.Close
             ) {
                 val p = nav.position
                 val target = if (p != null) s.speedManager.markFalseRadar(p.pos, p.headingDeg, settings.deviceId) else null
@@ -171,7 +173,7 @@ private fun CameraPane(s: Services, nav: NavState, settings: AppSettings, camera
                     Toast.makeText(context, R.string.false_radar_saved, Toast.LENGTH_SHORT).show()
                 } else Toast.makeText(context, R.string.no_radar_nearby, Toast.LENGTH_SHORT).show()
             }
-            BigButton(stringResource(R.string.btn_change_limit), Modifier.weight(1f)) { limitDialog = true }
+            BigButton(stringResource(R.string.btn_change_limit), Modifier.weight(1f), icon = NavIcons.Shield) { limitDialog = true }
         }
     }
 
@@ -215,6 +217,7 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
     var destDialog by remember { mutableStateOf<LatLon?>(null) }
     var learnedTracks by remember { mutableStateOf<List<OffroadTrack>>(emptyList()) }
     var mockHint by remember { mutableStateOf(false) }
+    var destSearch by remember { mutableStateOf(false) }
     val darkMap = c.dark
 
     LaunchedEffect(regionsVersion) { s.tileServer.invalidate(); s.router.clearCache() }
@@ -254,23 +257,55 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
             // Приціл центру карти для «Я ТУТ»
             Text("✛", color = c.orange, fontSize = 34.sp, modifier = Modifier.align(Alignment.Center))
         }
-        Column(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.End) {
+            // Піший режим (прогулянки лісом): запис треку + повернення назад по сліду
+            BigButton(
+                stringResource(R.string.btn_walk), Modifier.widthIn(max = 150.dp), height = 42.dp, fontSize = 13.sp,
+                color = if (settings.walkMode) c.lime.copy(alpha = 0.22f) else c.card.copy(alpha = 0.92f),
+                textColor = if (settings.walkMode) c.lime else c.text,
+                borderColor = if (settings.walkMode) c.lime else null,
+                icon = NavIcons.Walk
+            ) {
+                val on = !settings.walkMode
+                s.settings.update { it.copy(walkMode = on) }
+                Toast.makeText(context, if (on) R.string.walk_on else R.string.walk_off, Toast.LENGTH_LONG).show()
+            }
+            if (settings.walkMode) {
+                val walked = ua.offlineautonav.core.Geo.polylineLength(nav.trail)
+                Text(
+                    stringResource(R.string.walk_recorded, formatDistance(walked)), color = c.lime, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.card.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
             if (!follow) BigButton(stringResource(R.string.btn_follow), Modifier.widthIn(max = 130.dp), height = 42.dp, fontSize = 13.sp) { follow = true }
             if (nav.guidance != null || nav.routePoints.isNotEmpty()) {
                 BigButton(stringResource(R.string.btn_stop_route), Modifier.widthIn(max = 130.dp), height = 42.dp, fontSize = 13.sp) { s.engine.stopRoute() }
             }
         }
-        if (nav.routing) {
-            Text(
-                stringResource(R.string.route_building), color = c.cyan,
-                modifier = Modifier.align(Alignment.TopStart).padding(10.dp).background(c.card.copy(alpha = 0.9f)).padding(8.dp)
-            )
+        // Рядок «Куди їдемо?» — пошук пункту призначення прямо на карті
+        Column(Modifier.align(Alignment.TopStart).padding(8.dp).widthIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(c.card.copy(alpha = 0.94f))
+                    .border(1.5.dp, c.cyan.copy(alpha = 0.6f), RoundedCornerShape(50))
+                    .clickable { destSearch = true }.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NavIcon(NavIcons.Search, c.cyan, 22.dp)
+                HSpace(8.dp)
+                Text(stringResource(R.string.where_to), color = c.sub, fontSize = 16.sp, maxLines = 1)
+            }
+            if (nav.routing) {
+                Text(
+                    stringResource(R.string.route_building), color = c.cyan,
+                    modifier = Modifier.background(c.card.copy(alpha = 0.9f)).padding(8.dp)
+                )
+            }
         }
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            BigButton(stringResource(R.string.btn_i_am_here), Modifier.weight(1f), color = c.card.copy(alpha = 0.92f)) {
+            BigButton(stringResource(R.string.btn_i_am_here), Modifier.weight(1f), color = c.blue.copy(alpha = 0.22f), borderColor = c.blue.copy(alpha = 0.6f), icon = NavIcons.Navigation) {
                 val center = controller.center()
                 if (center != null && !follow) {
                     s.engine.setManualPosition(center)
@@ -289,12 +324,13 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
                 else Toast.makeText(context, R.string.no_track_to_return, Toast.LENGTH_SHORT).show()
             }
             val mockOn = nav.mock == MockState.ACTIVE
-            BigButton(
+            if (!settings.walkMode || mockOn) BigButton(
                 if (mockOn) stringResource(R.string.btn_mock_stop) else stringResource(R.string.btn_mock_start),
                 Modifier.weight(1f),
                 color = if (mockOn) c.cardHigh else c.green.copy(alpha = 0.22f),
                 textColor = if (mockOn) c.text else c.green,
-                borderColor = c.green.copy(alpha = 0.7f)
+                borderColor = c.green.copy(alpha = 0.7f),
+                icon = NavIcons.Gps
             ) {
                 if (mockOn) s.engine.stopMock()
                 else if (s.engine.startMock() == MockState.NOT_ALLOWED) mockHint = true
@@ -323,6 +359,13 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
             }
         )
     }
+    if (destSearch) {
+        DestinationSearchDialog(s, nav, onDismiss = { destSearch = false }) { p ->
+            destSearch = false
+            if (nav.position == null) Toast.makeText(context, R.string.route_failed, Toast.LENGTH_SHORT).show()
+            else { follow = true; s.engine.routeTo(p) }
+        }
+    }
     if (mockHint) {
         AlertDialog(
             onDismissRequest = { mockHint = false },
@@ -336,6 +379,59 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
             dismissButton = { TextButton(onClick = { mockHint = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
+}
+
+/** Пошук пункту призначення: офлайн-база регіону + закладки; вибір одразу будує маршрут. */
+@Composable
+private fun DestinationSearchDialog(s: Services, nav: NavState, onDismiss: () -> Unit, onPick: (LatLon) -> Unit) {
+    val c = LocalNav.current
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<ua.offlineautonav.data.Place>>(emptyList()) }
+    val here = nav.position?.pos
+    LaunchedEffect(query) {
+        if (query.trim().length < 2) { results = emptyList(); return@LaunchedEffect }
+        kotlinx.coroutines.delay(250)
+        results = withContext(Dispatchers.IO) { s.regions.search(query, here, 30) }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.where_to)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = query, onValueChange = { query = it }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    leadingIcon = { NavIcon(NavIcons.Search, c.cyan, 22.dp) },
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, color = c.text)
+                )
+                val h = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp.coerceIn(120.dp, 360.dp)
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = h), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (query.trim().length >= 2 && results.isEmpty()) {
+                        item { Text(stringResource(R.string.search_nothing), color = c.sub) }
+                    }
+                    items(results.size) { i ->
+                        val p = results[i]
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.cardHigh)
+                                .clickable { onPick(LatLon(p.lat, p.lon)) }.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            NavIcon(NavIcons.Place, c.cyan, 22.dp)
+                            HSpace(8.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(p.name, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                val sub = listOfNotNull(p.addr, p.settlement).joinToString(" · ")
+                                if (sub.isNotBlank()) Text(sub, color = c.sub, fontSize = 12.sp, maxLines = 1)
+                            }
+                            here?.let { Text(formatDistance(ua.offlineautonav.core.Geo.distance(it.lat, it.lon, p.lat, p.lon)), color = c.cyan, fontSize = 13.sp) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }
 
 fun maneuverGlyph(t: ManeuverType): String = when (t) {

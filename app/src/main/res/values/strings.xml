@@ -1,18 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OfflineAutoNav</string>
+    <string name="app_name">Навігатор</string>
+    <string name="btn_walk">ПІШКИ</string>
+    <string name="walk_on">Піший режим: трек записується. «НАЗАД ПО СЛІДУ» поверне до старту</string>
+    <string name="walk_off">Піший режим вимкнено, трек збережено</string>
+    <string name="walk_recorded">Пройдено %1$s</string>
+    <string name="toggle_walk">Піший режим (прогулянки, запис треку)</string>
+    <string name="where_to">Куди їдемо?</string>
+    <string name="src_compass">Компас</string>
+    <string name="src_accel">Акселерометр</string>
 
     <!-- Верхня статус-панель -->
-    <string name="badge_manual">📍 РУЧНА ТОЧКА</string>
-    <string name="badge_gps_can">🛰️ GPS + CAN</string>
-    <string name="badge_gps_gyro">🛰️ GPS + ГІРОСКОП</string>
-    <string name="badge_gps">🛰️ GPS</string>
-    <string name="badge_inertial">🧭 ІНЕРЦІАЛЬНО</string>
-    <string name="badge_camera">📷 КАМЕРА</string>
-    <string name="badge_ground">🌲 ҐРУНТ</string>
-    <string name="badge_towers">📡 ВИШКИ</string>
-    <string name="badge_reb">🛡️ РЕБ ЗАБЛОКОВАНО</string>
-    <string name="badge_jamming">⚠️ ГЛУШІННЯ</string>
+    <string name="badge_manual">РУЧНА ТОЧКА</string>
+    <string name="badge_gps_can">GPS + CAN</string>
+    <string name="badge_gps_gyro">GPS + ГІРОСКОП</string>
+    <string name="badge_gps">GPS</string>
+    <string name="badge_inertial">ІНЕРЦІАЛЬНО</string>
+    <string name="badge_camera">КАМЕРА</string>
+    <string name="badge_ground">ҐРУНТ</string>
+    <string name="badge_towers">ВИШКИ</string>
+    <string name="badge_reb">РЕБ ЗАБЛОКОВАНО</string>
+    <string name="badge_jamming">ГЛУШІННЯ</string>
     <string name="sound_off">🔇 БЕЗ ЗВУКУ</string>
     <string name="sound_on">🔊 ЗВУК</string>
 
@@ -24,14 +32,14 @@
     <string name="kmh">км/год</string>
 
     <!-- Екран «Карта» -->
-    <string name="btn_false_radar">❌ ХИБНИЙ РАДАР</string>
-    <string name="btn_change_limit">🔄 ЗМІНИТИ ЛІМІТ</string>
-    <string name="btn_i_am_here">📍 Я ТУТ</string>
-    <string name="btn_back_by_track">↩️ НАЗАД ПО СЛІДУ</string>
-    <string name="btn_mock_start">▶️ СТАРТ MOCK GPS</string>
-    <string name="btn_mock_stop">⏹ СТОП MOCK GPS</string>
-    <string name="btn_follow">🎯 СТЕЖИТИ</string>
-    <string name="btn_stop_route">✖ МАРШРУТ</string>
+    <string name="btn_false_radar">ХИБНИЙ РАДАР</string>
+    <string name="btn_change_limit">ЗМІНИТИ ЛІМІТ</string>
+    <string name="btn_i_am_here">Я ТУТ</string>
+    <string name="btn_back_by_track">НАЗАД ПО СЛІДУ</string>
+    <string name="btn_mock_start">СТАРТ MOCK GPS</string>
+    <string name="btn_mock_stop">СТОП MOCK GPS</string>
+    <string name="btn_follow">СТЕЖИТИ</string>
+    <string name="btn_stop_route">МАРШРУТ</string>
     <string name="camera_disabled">Камеру вимкнено або недоступна</string>
     <string name="camera_permission_needed">Потрібен дозвіл на камеру</string>
     <string name="no_regions_installed">Не встановлено жодного регіону. Відкрийте вкладку «Бази».</string>
@@ -96,7 +104,7 @@
     <string name="src_motion">%1$s (%2$s)</string>
     <string name="src_camera">Камера (%1$.0f FPS)</string>
     <string name="src_towers">Вишки (MCC %1$s, %2$d)</string>
-    <string name="btn_logs">📄 ЛОГИ ТА ЧОРНА СКРИНЬКА</string>
+    <string name="btn_logs">ЛОГИ ТА ЧОРНА СКРИНЬКА</string>
     <string name="profile_auto">Авто</string>
     <string name="profile_phone">Смартфон у тримачі (Xiaomi / Android)</string>
     <string name="profile_headunit">Автомагнітола (Teyes CC2)</string>
@@ -118,8 +126,8 @@
     <string name="toggle_tolerance">Ліміт швидкості (+15 км/год)</string>
     <string name="toggle_offroad">Запис ґрунтових доріг</string>
     <string name="toggle_voice">Голосові підказки</string>
-    <string name="btn_export_knowledge">📤 Експорт пакету знань (.ZIP)</string>
-    <string name="btn_import_knowledge">📥 Імпорт пакету знань</string>
+    <string name="btn_export_knowledge">Експорт пакету знань (.ZIP)</string>
+    <string name="btn_import_knowledge">Імпорт пакету знань</string>
     <string name="export_done">Пакет знань збережено: %1$s</string>
     <string name="ar_settings">AR-калібрування</string>
     <string name="ar_horizon">Горизонт: %1$d%%</string>

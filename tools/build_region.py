@@ -40,8 +40,9 @@ PLANETILER_URL = "https://github.com/onthegomap/planetiler/releases/latest/downl
 FONT_STACKS = ["Noto Sans Regular", "Noto Sans Bold"]
 FONT_RANGES = ["0-255", "256-511", "1024-1279", "8192-8447", "9472-9727"]
 FONT_SOURCES = [
+    # fonts.openmaptiles.org віддає порожні заглушки (~2.7 КБ) — не використовувати
+    "https://demotiles.maplibre.org/font/{font}/{range}.pbf",
     "https://raw.githubusercontent.com/openmaptiles/fonts/gh-pages/{font}/{range}.pbf",
-    "https://fonts.openmaptiles.org/{font}/{range}.pbf",
 ]
 
 ROAD_CLASSES = {
@@ -367,7 +368,7 @@ def fetch_fonts(dest, work):
                 for src in FONT_SOURCES:
                     try:
                         r = requests.get(src.format(font=requests.utils.quote(font), range=rng), timeout=60)
-                        if r.status_code == 200 and r.content:
+                        if r.status_code == 200 and len(r.content) > 4000:  # справжні гліфи, не заглушка
                             with open(target, "wb") as f:
                                 f.write(r.content)
                             break
