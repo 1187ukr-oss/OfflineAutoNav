@@ -25,10 +25,6 @@ android {
 
         buildConfigField("String", "REGION_CATALOG_URL", "\"$regionCatalogUrl\"")
 
-        ndk {
-            // Універсальний APK: Teyes CC2 (x86 / ARM), Xiaomi 17 (arm64), емулятори (x86_64)
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-        }
         externalNativeBuild {
             cmake {
                 cppFlags += listOf("-std=c++17", "-O3", "-fno-rtti")
@@ -39,6 +35,16 @@ android {
 
     // Постійний ключ підпису: кожна збірка CI підписується однаково,
     // тому нову версію можна ставити поверх старої без видалення.
+    // Окремі менші APK під кожен тип процесора + універсальний (для всіх)
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")

@@ -51,8 +51,15 @@ jobs:
 
       - name: Назва збірки «Навігатор N»
         run: |
+          N=${{ github.run_number }}
+          D=app/build/outputs/apk/debug
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/Навігатор-${{ github.run_number }}.apk"
+          cp $D/app-arm64-v8a-debug.apk   out/navigator-$N-telefon-arm64.apk
+          cp $D/app-armeabi-v7a-debug.apk out/navigator-$N-stari-prystroi-arm32.apk
+          cp $D/app-x86-debug.apk         out/navigator-$N-magnitola-x86.apk
+          cp $D/app-x86_64-debug.apk      out/navigator-$N-x86_64.apk
+          cp $D/app-universal-debug.apk   out/navigator-$N-universalnyi.apk
+          ls -la out
 
       - name: Завантажити APK в Artifacts
         uses: actions/upload-artifact@v4
