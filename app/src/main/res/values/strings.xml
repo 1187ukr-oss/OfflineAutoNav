@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OfflineAutoNav</string>
+
+    <!-- Верхня статус-панель -->
+    <string name="badge_manual">📍 РУЧНА ТОЧКА</string>
+    <string name="badge_gps_can">🛰️ GPS + CAN</string>
+    <string name="badge_gps_gyro">🛰️ GPS + ГІРОСКОП</string>
+    <string name="badge_gps">🛰️ GPS</string>
+    <string name="badge_inertial">🧭 ІНЕРЦІАЛЬНО</string>
+    <string name="badge_camera">📷 КАМЕРА</string>
+    <string name="badge_ground">🌲 ҐРУНТ</string>
+    <string name="badge_towers">📡 ВИШКИ</string>
+    <string name="badge_reb">🛡️ РЕБ ЗАБЛОКОВАНО</string>
+    <string name="badge_jamming">⚠️ ГЛУШІННЯ</string>
+    <string name="sound_off">🔇 БЕЗ ЗВУКУ</string>
+    <string name="sound_on">🔊 ЗВУК</string>
+
+    <!-- Нижня панель -->
+    <string name="tab_map">Карта</string>
+    <string name="tab_search">Пошук</string>
+    <string name="tab_databases">Бази</string>
+    <string name="tab_analytics">Аналітика</string>
+    <string name="kmh">км/год</string>
+
+    <!-- Екран «Карта» -->
+    <string name="btn_false_radar">❌ ХИБНИЙ РАДАР</string>
+    <string name="btn_change_limit">🔄 ЗМІНИТИ ЛІМІТ</string>
+    <string name="btn_i_am_here">📍 Я ТУТ</string>
+    <string name="btn_back_by_track">↩️ НАЗАД ПО СЛІДУ</string>
+    <string name="btn_mock_start">▶️ СТАРТ MOCK GPS</string>
+    <string name="btn_mock_stop">⏹ СТОП MOCK GPS</string>
+    <string name="btn_follow">🎯 СТЕЖИТИ</string>
+    <string name="btn_stop_route">✖ МАРШРУТ</string>
+    <string name="camera_disabled">Камеру вимкнено або недоступна</string>
+    <string name="camera_permission_needed">Потрібен дозвіл на камеру</string>
+    <string name="no_regions_installed">Не встановлено жодного регіону. Відкрийте вкладку «Бази».</string>
+    <string name="i_am_here_hint">Наведіть центр карти на своє місце та натисніть «Я ТУТ»</string>
+    <string name="manual_point_set">Ручну точку встановлено</string>
+    <string name="false_radar_saved">Радар позначено як хибний</string>
+    <string name="no_radar_nearby">Поруч немає радара для позначення</string>
+    <string name="limit_saved">Новий ліміт %1$d км/год збережено</string>
+    <string name="choose_limit">Оберіть фактичний ліміт швидкості</string>
+    <string name="cancel">Скасувати</string>
+    <string name="ok">Гаразд</string>
+    <string name="close">Закрити</string>
+    <string name="no_track_to_return">Немає записаного сліду для повернення</string>
+    <string name="route_by_track_started">Маршрут «Назад по сліду» побудовано</string>
+    <string name="route_set_destination">Прокласти маршрут сюди</string>
+    <string name="route_failed">Не вдалося побудувати маршрут: немає дорожнього графа поруч</string>
+    <string name="route_building">Будую маршрут…</string>
+    <string name="mock_not_allowed">Оберіть OfflineAutoNav у «Для розробників → Додаток для фіктивних місцезнаходжень»</string>
+    <string name="open_dev_settings">Відкрити налаштування</string>
+    <string name="calibrate_horizon">Калібрування горизонту: торкніться лінії горизонту на відео</string>
+    <string name="maneuver_arrive">Прибуття</string>
+
+    <!-- Пошук -->
+    <string name="search_hint">Місто, вулиця, будинок, АЗС…</string>
+    <string name="search_offline">Офлайн-пошук</string>
+    <string name="search_online">🌐 Шукати онлайн (Nominatim)</string>
+    <string name="search_nothing">Нічого не знайдено</string>
+    <string name="bookmarks">Закладки</string>
+    <string name="bookmark_add">⭐ Зберегти</string>
+    <string name="bookmark_delete">Видалити</string>
+    <string name="go_route">🧭 Маршрут</string>
+    <string name="show_on_map">🗺 На карті</string>
+    <string name="bookmark_current">⭐ Зберегти поточне місце</string>
+    <string name="bookmark_saved">Закладку збережено</string>
+
+    <!-- Бази -->
+    <string name="db_installed">Встановлені регіони</string>
+    <string name="db_catalog">Каталог регіонів</string>
+    <string name="db_catalog_url">URL каталогу</string>
+    <string name="db_refresh_catalog">🔄 Оновити каталог</string>
+    <string name="db_import_file">📥 Імпорт файлу (.zip регіону, знань, голосу або моделі)</string>
+    <string name="db_download">⬇ Завантажити</string>
+    <string name="db_update">⬆ Оновити</string>
+    <string name="db_delete">🗑 Видалити</string>
+    <string name="db_sync_now">🔁 Синхронізувати зараз</string>
+    <string name="db_learned_stats">Вивчено: поправок %1$d, ґрунтових треків %2$d, закладок %3$d, семплів %4$d</string>
+    <string name="db_empty_catalog">Каталог порожній або недоступний</string>
+    <string name="db_downloading">Завантаження %1$d%%</string>
+    <string name="db_installing">Встановлення…</string>
+    <string name="db_import_ok">Імпорт завершено: %1$s</string>
+    <string name="db_import_failed">Помилка імпорту: %1$s</string>
+    <string name="db_size_mb">%1$.1f МБ</string>
+    <string name="db_version">версія %1$s</string>
+
+    <!-- Аналітика -->
+    <string name="card_sources">ДЖЕРЕЛА ТА АНАЛІТИКА</string>
+    <string name="card_profile">ПРОФІЛЬ ПРИСТРОЮ ТА КАМЕР</string>
+    <string name="card_learning">САМОНАВЧАННЯ, МІГРАЦІЯ ТА РАДАРИ</string>
+    <string name="src_gps">GPS (%1$d/%2$d супутн., %3$s)</string>
+    <string name="src_gps_clean">Чисто</string>
+    <string name="src_gps_dual">L1+L5</string>
+    <string name="src_motion">%1$s (%2$s)</string>
+    <string name="src_camera">Камера (%1$.0f FPS)</string>
+    <string name="src_towers">Вишки (MCC %1$s, %2$d)</string>
+    <string name="btn_logs">📄 ЛОГИ ТА ЧОРНА СКРИНЬКА</string>
+    <string name="profile_auto">Авто</string>
+    <string name="profile_phone">Смартфон у тримачі (Xiaomi / Android)</string>
+    <string name="profile_headunit">Автомагнітола (Teyes CC2)</string>
+    <string name="motion_teyes">Skoda / VW CANBUS (Teyes)</string>
+    <string name="motion_elm">OBD-II ELM327</string>
+    <string name="motion_usbcan">USB-CAN адаптер (slcan)</string>
+    <string name="motion_usbimu">USB-гіроскоп (ESP32 IMU)</string>
+    <string name="motion_phone_imu">Гіроскоп + барометр смартфона</string>
+    <string name="motion_vision">Візуальна одометрія камери</string>
+    <string name="camera_main">Основна камера</string>
+    <string name="camera_external">Передня USB-камера</string>
+    <string name="camera_off">Камеру вимкнено</string>
+    <string name="theme_label">Тема</string>
+    <string name="theme_auto">Авто</string>
+    <string name="theme_dark">Темна</string>
+    <string name="theme_light">Світла</string>
+    <string name="toggle_autosync">Автооновлення Wi-Fi</string>
+    <string name="toggle_cctv">Рамки звичайних камер</string>
+    <string name="toggle_tolerance">Ліміт швидкості (+15 км/год)</string>
+    <string name="toggle_offroad">Запис ґрунтових доріг</string>
+    <string name="toggle_voice">Голосові підказки</string>
+    <string name="btn_export_knowledge">📤 Експорт пакету знань (.ZIP)</string>
+    <string name="btn_import_knowledge">📥 Імпорт пакету знань</string>
+    <string name="export_done">Пакет знань збережено: %1$s</string>
+    <string name="ar_settings">AR-калібрування</string>
+    <string name="ar_horizon">Горизонт: %1$d%%</string>
+    <string name="ar_fov">Кут огляду камери: %1$d°</string>
+    <string name="ar_height">Висота камери: %1$.1f м</string>
+    <string name="teyes_settings">Teyes CAN broadcast</string>
+    <string name="teyes_action">Intent action</string>
+    <string name="teyes_speed_key">Ключ швидкості</string>
+    <string name="teyes_steer_key">Ключ кута керма</string>
+    <string name="elm_device">Пристрій ELM327</string>
+    <string name="elm_none">Не вибрано (автопошук)</string>
+    <string name="battery_opt">🔋 Вимкнути оптимізацію батареї</string>
+    <string name="status_connected">підключено</string>
+    <string name="status_disconnected">не підключено</string>
+    <string name="status_searching">пошук…</string>
+
+    <!-- Логи -->
+    <string name="logs_title">Логи та чорна скринька</string>
+    <string name="logs_export_csv">Експорт CSV</string>
+    <string name="logs_export_txt">Експорт TXT</string>
+    <string name="logs_clear">Очистити</string>
+    <string name="logs_filter_all">Усі</string>
+
+    <!-- Сповіщення -->
+    <string name="notif_channel">Навігація</string>
+    <string name="notif_title">OfflineAutoNav працює</string>
+    <string name="notif_text">Позиціонування, радари та чорна скринька активні</string>
+    <string name="notif_stop">Зупинити</string>
+
+    <!-- Голосові повідомлення TTS -->
+    <string name="tts_radar_far">Камера контролю швидкості через %1$d метрів. Ліміт %2$d.</string>
+    <string name="tts_radar_near">Увага, камера. Ліміт %1$d.</string>
+    <string name="tts_overspeed">Перевищення швидкості. Ліміт %1$d.</string>
+    <string name="tts_reb">Виявлено підміну супутникового сигналу. Перехід на автономну навігацію.</string>
+    <string name="tts_reb_clear">Супутниковий сигнал відновлено.</string>
+    <string name="tts_offroad">З\'їзд на ґрунтову дорогу. Запис сліду.</string>
+    <string name="tts_turn_left">Через %1$d метрів поверніть ліворуч</string>
+    <string name="tts_turn_right">Через %1$d метрів поверніть праворуч</string>
+    <string name="tts_slight_left">Через %1$d метрів тримайтеся лівіше</string>
+    <string name="tts_slight_right">Через %1$d метрів тримайтеся правіше</string>
+    <string name="tts_uturn">Через %1$d метрів розворот</string>
+    <string name="tts_arrive">Ви прибули до місця призначення</string>
+    <string name="tts_reroute">Маршрут перебудовано</string>
+    <string name="tts_new_limit">Обмеження швидкості %1$d</string>
+</resources>

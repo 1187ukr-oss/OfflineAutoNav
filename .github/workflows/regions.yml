@@ -1,0 +1,57 @@
+name: Пакети регіонів
+
+# Збирає офлайн-пакети регіонів (векторні тайли + SQLite з дорогами, камерами, адресами)
+# і публікує їх у реліз regions-latest разом з catalog.json, який читає додаток.
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: "ID регіонів через кому з tools/regions.json (або all)"
+        required: true
+        default: "ua-kyiv,ua-kherson,ua-mykolaiv"
+
+jobs:
+  build-regions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Звільнити місце на диску
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Залежності
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          pip install osmium==3.7.0 requests==2.32.3
+
+      - name: Збірка пакетів
+        env:
+          OPENCELLID_TOKEN: ${{ secrets.OPENCELLID_TOKEN }}
+          REGIONS: ${{ github.event.inputs.regions }}
+        run: |
+          python tools/build_region.py --regions "$REGIONS" --out tools/out --work tools/work
+
+      - name: Публікація в реліз regions-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view regions-latest >/dev/null 2>&1 || gh release create regions-latest --title "Офлайн-регіони" --notes "Пакети регіонів для OfflineAutoNav. Каталог: catalog.json"
+          # Об'єднання з уже опублікованим каталогом (щоб не губити інші регіони)
+          gh release download regions-latest --pattern catalog.json --dir tools/prev --clobber || true
+          python tools/build_region.py --merge-catalog tools/prev/catalog.json --out tools/out --repo "$GITHUB_REPOSITORY"
+          gh release upload regions-latest tools/out/*.zip tools/out/catalog.json --clobber

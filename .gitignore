@@ -1,0 +1,20 @@
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/app/.cxx/
+/captures
+.externalNativeBuild
+.cxx/
+*.apk
+*.aab
+# Великі файли регіонів та моделей не зберігаються в git
+tools/work/
+tools/out/
+*.osm.pbf
+*.mbtiles
+__pycache__/

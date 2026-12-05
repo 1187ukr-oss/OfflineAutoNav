@@ -1,0 +1,23 @@
+{
+  "_comment": "Регіони для збірки. bbox: [minLon, minLat, maxLon, maxLat]. pbf — Geofabrik-вигрузка країни. Щоб додати область чи іншу країну, додайте рядок.",
+  "regions": [
+    {"id": "ua-kyiv", "name": "Київ та Київська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [29.25, 49.17, 32.20, 51.56]},
+    {"id": "ua-kherson", "name": "Херсонська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [32.05, 45.95, 35.25, 47.60]},
+    {"id": "ua-mykolaiv", "name": "Миколаївська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [30.70, 46.30, 33.25, 48.25]},
+    {"id": "ua-odesa", "name": "Одеська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [28.20, 45.15, 31.25, 48.30]},
+    {"id": "ua-dnipro", "name": "Дніпропетровська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [32.95, 47.40, 36.85, 49.20]},
+    {"id": "ua-zaporizhzhia", "name": "Запорізька область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [34.20, 46.20, 37.25, 48.15]},
+    {"id": "ua-kharkiv", "name": "Харківська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [34.85, 48.55, 38.10, 50.45]},
+    {"id": "ua-poltava", "name": "Полтавська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [32.05, 48.75, 35.50, 50.60]},
+    {"id": "ua-cherkasy", "name": "Черкаська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [29.55, 48.45, 32.85, 50.30]},
+    {"id": "ua-kirovohrad", "name": "Кіровоградська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [29.75, 47.75, 33.90, 49.25]},
+    {"id": "ua-vinnytsia", "name": "Вінницька область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [27.35, 47.95, 30.20, 50.10]},
+    {"id": "ua-zhytomyr", "name": "Житомирська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [27.15, 49.60, 29.75, 51.65]},
+    {"id": "ua-chernihiv", "name": "Чернігівська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [30.40, 50.40, 33.55, 52.40]},
+    {"id": "ua-sumy", "name": "Сумська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [32.95, 50.05, 35.70, 52.40]},
+    {"id": "ua-lviv", "name": "Львівська область", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [22.60, 48.70, 25.20, 50.85]},
+    {"id": "ua-all", "name": "Уся Україна", "country": "UA", "pbf": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf", "bbox": [22.08, 44.38, 40.23, 52.38]},
+    {"id": "md-all", "name": "Молдова", "country": "MD", "pbf": "https://download.geofabrik.de/europe/moldova-latest.osm.pbf", "bbox": [26.60, 45.45, 30.17, 48.50]},
+    {"id": "pl-all", "name": "Польща", "country": "PL", "pbf": "https://download.geofabrik.de/europe/poland-latest.osm.pbf", "bbox": [14.10, 49.00, 24.16, 54.84]}
+  ]
+}

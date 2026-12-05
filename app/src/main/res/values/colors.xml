@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="slate_bg">#FF12161F</color>
+    <color name="slate_card">#FF1C222E</color>
+    <color name="neon_green">#FF00E676</color>
+    <color name="neon_cyan">#FF00E5FF</color>
+    <color name="reb_orange">#FFFF9100</color>
+</resources>

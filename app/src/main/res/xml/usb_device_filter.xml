@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CDC-ACM пристрої: CANable (slcan), ESP32-IMU, USB ELM327 з CDC -->
+    <usb-device class="2" />
+    <usb-device class="10" />
+    <usb-device class="239" subclass="2" protocol="1" />
+    <!-- CANable / candleLight -->
+    <usb-device vendor-id="7504" product-id="24871" />
+    <usb-device vendor-id="4617" product-id="8212" />
+    <!-- ESP32-S3 USB CDC -->
+    <usb-device vendor-id="12346" />
+</resources>
