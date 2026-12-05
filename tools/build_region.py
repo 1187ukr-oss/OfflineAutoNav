@@ -16,7 +16,7 @@
          --bbox 14.1,49.0,24.2,54.9 --id pl-all --name "Польща"
   python tools/build_region.py --merge-catalog prev/catalog.json --repo OWNER/OfflineAutoNav
 
-Залежності: python -m pip install osmium requests ; osmium-tool ; Java 21 (Planetiler завантажується автоматично).
+Залежності: python -m pip install osmium requests ; osmium-tool ; Java 25 (Planetiler завантажується автоматично).
 """
 import argparse
 import datetime
