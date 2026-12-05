@@ -52,6 +52,8 @@ fun AppRoot(s: Services, cameraGranted: Boolean, locationGranted: Boolean, onReq
     val nav by s.engine.state.collectAsStateWithLifecycle()
     val settings by s.settings.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.MAP) }
+    var searchFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(tab) { if (tab != Tab.SEARCH) searchFocus = false }
     val mapController = remember { MapController() }
 
     Column(
@@ -69,8 +71,8 @@ fun AppRoot(s: Services, cameraGranted: Boolean, locationGranted: Boolean, onReq
         )
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
-                Tab.MAP -> MapScreen(s, nav, settings, cameraGranted, mapController)
-                Tab.SEARCH -> SearchScreen(s, nav, onShowOnMap = { p -> tab = Tab.MAP; mapController.flyTo(p) }, onRoute = { p -> s.engine.routeTo(p); tab = Tab.MAP })
+                Tab.MAP -> MapScreen(s, nav, settings, cameraGranted, mapController, onOpenSearch = { searchFocus = true; tab = Tab.SEARCH })
+                Tab.SEARCH -> SearchScreen(s, nav, autoFocus = searchFocus, onShowOnMap = { p -> tab = Tab.MAP; mapController.flyTo(p) }, onRoute = { p -> s.engine.routeTo(p); tab = Tab.MAP })
                 Tab.DATABASES -> DatabasesScreen(s)
                 Tab.ANALYTICS -> AnalyticsScreen(s, nav, settings, locationGranted, onRequestPermissions)
             }

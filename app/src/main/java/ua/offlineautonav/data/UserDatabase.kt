@@ -192,8 +192,8 @@ class UserDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null a
                     arrayOf<Any?>(e.ts, e.level, e.category, e.message)
                 )
             }
-            // Обмеження розміру чорної скриньки: зберігаємо останні 200 000 записів
-            db.execSQL("DELETE FROM telemetry_logs WHERE id < (SELECT MAX(id) - 200000 FROM telemetry_logs)")
+            // Обмеження розміру чорної скриньки (магнітоли мають мало пам'яті): останні 40 000 записів ≈ 4–5 МБ
+            db.execSQL("DELETE FROM telemetry_logs WHERE id < (SELECT MAX(id) - 40000 FROM telemetry_logs)")
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()

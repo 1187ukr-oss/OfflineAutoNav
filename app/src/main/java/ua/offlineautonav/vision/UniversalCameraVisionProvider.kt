@@ -107,6 +107,7 @@ class UniversalCameraVisionProvider(
     private var settlementsCache: List<Place> = emptyList()
     private var settlementsAt: LatLon? = null
 
+    private val MAX_SAMPLES = 300
     val samplesDir: File get() = File(context.filesDir, "learning_samples").apply { mkdirs() }
 
     @SuppressLint("UnsafeOptInUsageError")
@@ -412,8 +413,15 @@ class UniversalCameraVisionProvider(
         val bmp = lastBitmap ?: return false
         if (bmp.isRecycled) return false
         return try {
+            // Захист пам'яті магнітоли: не зберігати, якщо вільно < 300 МБ; тримати не більше 300 кадрів
+            if (context.filesDir.usableSpace < 300L * 1024 * 1024) {
+                log.w(LogCat.LEARN, "Мало вільної пам'яті — семпл не збережено")
+                return false
+            }
             val name = "sample_${System.currentTimeMillis()}_${label.replace(Regex("[^A-Za-z0-9_]"), "_")}.jpg"
-            File(samplesDir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            File(samplesDir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 75, it) }
+            samplesDir.listFiles()?.filter { it.isFile && it.name.endsWith(".jpg") }?.sortedByDescending { it.lastModified() }
+                ?.drop(MAX_SAMPLES)?.forEach { runCatching { it.delete() } }
             val pos = positionProvider()
             userDb.addSample(name, label, pos?.lat, pos?.lon, meta)
             log.i(LogCat.LEARN, "Семпл навчання збережено: $label")

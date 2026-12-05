@@ -47,7 +47,7 @@ jobs:
       - name: Збірка debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace -PbuildNumber=${{ github.run_number }}
+          ./gradlew :app:assembleDebug :diag:assembleDebug --no-daemon --stacktrace -PbuildNumber=${{ github.run_number }}
 
       - name: Назва збірки «Навігатор N»
         run: |
@@ -59,6 +59,7 @@ jobs:
           cp $D/app-x86-debug.apk         out/navigator-$N-magnitola-x86.apk
           cp $D/app-x86_64-debug.apk      out/navigator-$N-x86_64.apk
           cp $D/app-universal-debug.apk   out/navigator-$N-universalnyi.apk
+          cp diag/build/outputs/apk/debug/diag-debug.apk out/diagnostyka-avto-$N.apk
           ls -la out
 
       - name: Завантажити APK в Artifacts

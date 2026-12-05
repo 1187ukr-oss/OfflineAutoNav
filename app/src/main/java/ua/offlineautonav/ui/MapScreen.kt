@@ -58,19 +58,19 @@ import ua.offlineautonav.ui.theme.LocalNav
 
 /** Екран «Карта»: Split-Screen камера з AR + офлайн-карта (50/50 альбом, 45/55 портрет). */
 @Composable
-fun MapScreen(s: Services, nav: NavState, settings: AppSettings, cameraGranted: Boolean, controller: MapController) {
+fun MapScreen(s: Services, nav: NavState, settings: AppSettings, cameraGranted: Boolean, controller: MapController, onOpenSearch: () -> Unit = {}) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         val landscape = maxWidth > maxHeight
         val showCamera = settings.cameraSource != CameraSource.OFF && !settings.walkMode
         if (landscape) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (showCamera) CameraPane(s, nav, settings, cameraGranted, Modifier.weight(1f).fillMaxSize())
-                MapPane(s, nav, settings, controller, Modifier.weight(1f).fillMaxSize())
+                MapPane(s, nav, settings, controller, Modifier.weight(1f).fillMaxSize(), onOpenSearch)
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (showCamera) CameraPane(s, nav, settings, cameraGranted, Modifier.weight(0.45f).fillMaxWidth())
-                MapPane(s, nav, settings, controller, Modifier.weight(0.55f).fillMaxWidth())
+                MapPane(s, nav, settings, controller, Modifier.weight(0.55f).fillMaxWidth(), onOpenSearch)
             }
         }
     }
@@ -208,7 +208,7 @@ private fun CameraPane(s: Services, nav: NavState, settings: AppSettings, camera
 }
 
 @Composable
-private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controller: MapController, modifier: Modifier) {
+private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controller: MapController, modifier: Modifier, onOpenSearch: () -> Unit) {
     val c = LocalNav.current
     val context = LocalContext.current
     val regions by s.regions.installed.collectAsStateWithLifecycle()
@@ -287,7 +287,7 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
             Row(
                 Modifier.clip(RoundedCornerShape(50)).background(c.card.copy(alpha = 0.94f))
                     .border(1.5.dp, c.cyan.copy(alpha = 0.6f), RoundedCornerShape(50))
-                    .clickable { destSearch = true }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    .clickable { onOpenSearch() }.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 NavIcon(NavIcons.Search, c.cyan, 22.dp)

@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "OfflineAutoNav"
 include(":app")
+include(":diag")

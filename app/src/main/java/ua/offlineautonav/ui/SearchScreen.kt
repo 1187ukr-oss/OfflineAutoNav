@@ -27,6 +27,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -49,7 +52,7 @@ import ua.offlineautonav.ui.theme.LocalNav
 
 /** Екран «Пошук»: офлайн FTS5 (міста, вулиці, адреси, АЗС), онлайн Nominatim, закладки. */
 @Composable
-fun SearchScreen(s: Services, nav: NavState, onShowOnMap: (LatLon) -> Unit, onRoute: (LatLon) -> Unit) {
+fun SearchScreen(s: Services, nav: NavState, autoFocus: Boolean = false, onShowOnMap: (LatLon) -> Unit, onRoute: (LatLon) -> Unit) {
     val c = LocalNav.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -58,6 +61,8 @@ fun SearchScreen(s: Services, nav: NavState, onShowOnMap: (LatLon) -> Unit, onRo
     var bookmarks by remember { mutableStateOf<List<Bookmark>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     val here = nav.position?.pos
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(autoFocus) { if (autoFocus) { kotlinx.coroutines.delay(150); runCatching { focus.requestFocus() } } }
 
     fun reloadBookmarks() {
         scope.launch { bookmarks = withContext(Dispatchers.IO) { s.userDb.bookmarks() } }
@@ -74,8 +79,9 @@ fun SearchScreen(s: Services, nav: NavState, onShowOnMap: (LatLon) -> Unit, onRo
     Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(
             value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            modifier = Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
             placeholder = { Text(stringResource(R.string.search_hint)) },
+            leadingIcon = { NavIcon(NavIcons.Search, c.cyan, 22.dp) },
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, color = c.text),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = c.cyan, unfocusedBorderColor = c.border, cursorColor = c.cyan)
         )
@@ -143,14 +149,24 @@ private fun ResultRow(
             .border(1.dp, c.border, RoundedCornerShape(14.dp)).clickable { onMap() }.padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Повна назва (до 2 рядків), кнопки — компактні значки, щоб не обрізали назву
         Column(Modifier.weight(1f)) {
-            Text(title, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            if (subtitle.isNotBlank()) Text(subtitle, color = c.sub, fontSize = 12.sp, maxLines = 2)
+            Text(title, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (subtitle.isNotBlank()) Text(subtitle, color = c.sub, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             distance?.let { Text(formatDistance(it), color = c.cyan, fontSize = 12.sp) }
         }
-        BigButton(stringResource(R.string.go_route), Modifier.widthIn(max = 110.dp), height = 42.dp, fontSize = 13.sp, color = c.blue.copy(alpha = 0.2f)) { onRoute() }
         HSpace(6.dp)
-        BigButton(bookmarkLabel, Modifier.widthIn(max = 110.dp), height = 42.dp, fontSize = 13.sp) { onBookmark() }
+        Box(
+            Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(c.blue.copy(alpha = 0.22f))
+                .border(1.5.dp, c.blue.copy(alpha = 0.6f), RoundedCornerShape(14.dp)).clickable { onRoute() },
+            contentAlignment = Alignment.Center
+        ) { NavIcon(NavIcons.Navigation, c.text, 26.dp) }
+        HSpace(6.dp)
+        Box(
+            Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(c.cardHigh)
+                .border(1.5.dp, c.border, RoundedCornerShape(14.dp)).clickable { onBookmark() },
+            contentAlignment = Alignment.Center
+        ) { Text(if (bookmarkLabel.contains("Видал", true)) "✕" else "★", color = c.yellow, fontSize = 22.sp) }
     }
 }
 

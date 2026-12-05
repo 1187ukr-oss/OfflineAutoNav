@@ -65,14 +65,14 @@
     <!-- Пошук -->
     <string name="search_hint">Місто, вулиця, будинок, АЗС…</string>
     <string name="search_offline">Офлайн-пошук</string>
-    <string name="search_online">🌐 Шукати онлайн (Nominatim)</string>
+    <string name="search_online">Шукати в інтернеті</string>
     <string name="search_nothing">Нічого не знайдено</string>
     <string name="bookmarks">Закладки</string>
     <string name="bookmark_add">⭐ Зберегти</string>
     <string name="bookmark_delete">Видалити</string>
-    <string name="go_route">🧭 Маршрут</string>
+    <string name="go_route">Маршрут</string>
     <string name="show_on_map">🗺 На карті</string>
-    <string name="bookmark_current">⭐ Зберегти поточне місце</string>
+    <string name="bookmark_current">Зберегти, де я зараз</string>
     <string name="bookmark_saved">Закладку збережено</string>
 
     <!-- Бази -->
