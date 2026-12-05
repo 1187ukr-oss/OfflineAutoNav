@@ -4,3 +4,4 @@
 *.png binary
 *.tflite binary
 *.pbf binary
+*.keystore binary
