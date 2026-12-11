@@ -26,6 +26,8 @@ data class AppSettings(
     val voiceOn: Boolean = true,
     /** Піший режим: прогулянки лісом, постійний запис треку, маршрути пішки, без радарів і камери. */
     val walkMode: Boolean = false,
+    /** Тест без супутникових координат: від GPS береться лише швидкість, позиція — рахується сама. */
+    val gpsSpeedOnly: Boolean = false,
     val muted: Boolean = false,
     val elmAddress: String = "",
     val teyesAction: String = "",
@@ -73,6 +75,7 @@ class SettingsStore(context: Context) {
             recordOffroad = prefs.getBoolean("recordOffroad", d.recordOffroad),
             voiceOn = prefs.getBoolean("voiceOn", d.voiceOn),
             walkMode = prefs.getBoolean("walkMode", d.walkMode),
+            gpsSpeedOnly = prefs.getBoolean("gpsSpeedOnly", d.gpsSpeedOnly),
             muted = prefs.getBoolean("muted", d.muted),
             elmAddress = prefs.getString("elmAddress", d.elmAddress) ?: "",
             teyesAction = prefs.getString("teyesAction", d.teyesAction) ?: "",
@@ -98,6 +101,7 @@ class SettingsStore(context: Context) {
             .putBoolean("recordOffroad", s.recordOffroad)
             .putBoolean("voiceOn", s.voiceOn)
             .putBoolean("walkMode", s.walkMode)
+            .putBoolean("gpsSpeedOnly", s.gpsSpeedOnly)
             .putBoolean("muted", s.muted)
             .putString("elmAddress", s.elmAddress)
             .putString("teyesAction", s.teyesAction)

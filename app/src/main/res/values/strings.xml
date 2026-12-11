@@ -5,6 +5,9 @@
     <string name="walk_on">Піший режим: трек записується. «НАЗАД ПО СЛІДУ» поверне до старту</string>
     <string name="walk_off">Піший режим вимкнено, трек збережено</string>
     <string name="walk_recorded">Пройдено %1$s</string>
+    <string name="toggle_gps_speed_only">Тест: з GPS брати лише швидкість (без координат)</string>
+    <string name="speed_only_on">ТЕСТ: лише швидкість GPS</string>
+    <string name="speed_only_dev">ТЕСТ: похибка %1$s</string>
     <string name="toggle_walk">Піший режим (прогулянки, запис треку)</string>
     <string name="where_to">Куди їдемо?</string>
     <string name="src_compass">Компас</string>

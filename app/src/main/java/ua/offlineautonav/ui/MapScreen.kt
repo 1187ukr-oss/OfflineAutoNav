@@ -277,6 +277,14 @@ private fun MapPane(s: Services, nav: NavState, settings: AppSettings, controlle
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.card.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
+            if (nav.speedOnlyTest) {
+                val d = nav.testDeviationM
+                Text(
+                    if (d != null) stringResource(R.string.speed_only_dev, formatDistance(d)) else stringResource(R.string.speed_only_on),
+                    color = c.orange, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.card.copy(alpha = 0.9f)).padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
             if (!follow) BigButton(stringResource(R.string.btn_follow), Modifier.widthIn(max = 130.dp), height = 42.dp, fontSize = 13.sp) { follow = true }
             if (nav.guidance != null || nav.routePoints.isNotEmpty()) {
                 BigButton(stringResource(R.string.btn_stop_route), Modifier.widthIn(max = 130.dp), height = 42.dp, fontSize = 13.sp) { s.engine.stopRoute() }

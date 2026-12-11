@@ -349,6 +349,7 @@ private fun LearningCard(s: Services, settings: AppSettings, modifier: Modifier)
 
     NavCard(stringResource(R.string.card_learning), modifier) {
         ToggleRow(stringResource(R.string.toggle_walk), checked = settings.walkMode) { on -> s.settings.update { it.copy(walkMode = on) } }
+        ToggleRow(stringResource(R.string.toggle_gps_speed_only), checked = settings.gpsSpeedOnly) { on -> s.settings.update { it.copy(gpsSpeedOnly = on) } }
         ToggleRow(stringResource(R.string.toggle_autosync), checked = settings.autoSyncWifi) { on ->
             s.settings.update { it.copy(autoSyncWifi = on) }
             if (on) AutoSyncWorker.schedule(context, wifiOnly = true) else AutoSyncWorker.cancel(context)

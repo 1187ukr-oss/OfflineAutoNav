@@ -64,7 +64,10 @@ data class NavState(
     val mock: MockState = MockState.OFF,
     val roadName: String? = null,
     val routing: Boolean = false,
-    val unpavedScore: Float = 0f
+    val unpavedScore: Float = 0f,
+    /** Режим «лише швидкість з GPS»: наскільки розрахована позиція відійшла від справжньої GPS (м). */
+    val speedOnlyTest: Boolean = false,
+    val testDeviationM: Double? = null
 )
 
 /**
@@ -191,11 +194,13 @@ class LocalizationEngine(
         val freshFix = fix != null && fix.ts != lastFixTs
 
         // ---- Ініціалізація / повторна ініціалізація ----
+        val speedOnly = settings.value.gpsSpeedOnly
         if (ga.trusted && fix != null && freshFix) {
             val f = frame
-            val needInit = !pf.initialized || f == null ||
+            // У тесті «лише швидкість» GPS задає тільки стартову точку, далі позиція рахується без нього
+            val needInit = !pf.initialized || f == null || (!speedOnly &&
                 pf.estimate().spreadM > 250 ||
-                Geo.distance(f.toGeo(pf.estimate().pos), fix.position) > 300
+                Geo.distance(f.toGeo(pf.estimate().pos), fix.position) > 300)
             if (needInit) {
                 val nf = LocalFrame(fix.position)
                 frame = nf
@@ -245,8 +250,10 @@ class LocalizationEngine(
 
         // ---- Корекція GNSS ----
         if (ga.trusted && fix != null && freshFix) {
-            pf.updateGaussian(f.toLocal(fix.position), max(fix.accuracyM, 4.0))
-            fix.bearingDeg?.let { if (speed > 3) pf.updateHeading(it, 12.0) }
+            if (!speedOnly) {
+                pf.updateGaussian(f.toLocal(fix.position), max(fix.accuracyM, 4.0))
+                fix.bearingDeg?.let { if (speed > 3) pf.updateHeading(it, 12.0) }
+            }
             fix.speedMps?.let { motion.onReferenceSpeed(it) }
             lastTrustedTs = now
             if (now < manualUntil && now - manualUntil > -9 * 60_000L) manualUntil = 0 // GNSS довірений — ручна точка не потрібна
@@ -458,7 +465,9 @@ class LocalizationEngine(
             mock = mock.state.value,
             roadName = currentEdge?.name,
             routing = routing,
-            unpavedScore = vs.unpavedScore
+            unpavedScore = vs.unpavedScore,
+            speedOnlyTest = settings.value.gpsSpeedOnly,
+            testDeviationM = if (settings.value.gpsSpeedOnly && pos != null && ga.trusted) ga.fix?.let { Geo.distance(pos.pos, it.position) } else null
         )
     }
 
